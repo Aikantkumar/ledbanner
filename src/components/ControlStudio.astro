@@ -1,0 +1,339 @@
+---
+import {
+  FONT_OPTIONS,
+  QUICK_EMOJIS,
+  COLOR_SWATCHES,
+  BG_SWATCHES,
+} from '../lib/ledConfig';
+---
+
+<section id="studio" class="bg-canvas text-ink px-6 py-16 md:px-12 md:py-20 border-t border-ink">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-action mb-2">
+          01 / Control Studio
+        </p>
+        <h2 class="text-[2.25rem] md:text-[3rem] font-bold leading-[0.95] tracking-[-0.03em]">
+          Matrix &amp; Motion Parameters
+        </h2>
+      </div>
+      <button
+        id="btn-reset-defaults"
+        type="button"
+        class="self-start md:self-auto rounded-[4px] border border-border bg-canvas text-ink px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-ink transition-colors cursor-pointer"
+      >
+        Reset Defaults
+      </button>
+    </div>
+
+    <!-- Calculator-style utility cards grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Card 1: Message & Typography -->
+      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Message &amp; Typography</h3>
+          <span class="font-mono text-xs text-muted-ink">TEXT / EMOJI</span>
+        </div>
+
+        <div>
+          <label for="studio-text-input" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Banner Text
+          </label>
+          <input
+            id="studio-text-input"
+            name="studioBannerText"
+            type="text"
+            autocomplete="off"
+            value="LEDBANNER.COM ⚡ LIVE MATRIX DISPLAY ★ "
+            class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 font-mono text-sm text-ink focus:border-ink"
+          />
+          <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span class="text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted-ink mr-1">Insert:</span>
+            {QUICK_EMOJIS.map((emoji) => (
+              <button
+                type="button"
+                data-insert-emoji={emoji}
+                class="rounded-[4px] border border-border/70 px-2 py-1 text-sm hover:border-ink hover:bg-neutral-100 transition-colors cursor-pointer"
+                title={`Insert ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="select-font" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+              Typeface
+            </label>
+            <select
+              id="select-font"
+              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:border-ink"
+            >
+              {FONT_OPTIONS.map((f) => (
+                <option value={f.value}>{f.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="range-fontsize" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
+                Text Scale
+              </label>
+              <span id="val-fontsize" class="font-mono text-xs text-ink tabular-nums">88%</span>
+            </div>
+            <input
+              id="range-fontsize"
+              type="range"
+              min="28"
+              max="150"
+              value="88"
+              class="led-slider w-full mt-2"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Matrix & Optics -->
+      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Matrix &amp; Optics</h3>
+          <span class="font-mono text-xs text-muted-ink">HARDWARE SIM</span>
+        </div>
+
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            LED Pixel Shape
+          </span>
+          <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Pixel Shape">
+            {[
+              { id: 'circle', label: 'Circle' },
+              { id: 'square', label: 'Square' },
+              { id: 'diamond', label: 'Diamond' },
+              { id: 'hexagon', label: 'Hex' },
+              { id: 'solid', label: 'Solid' },
+            ].map((shape) => (
+              <button
+                type="button"
+                data-pixel-shape={shape.id}
+                class="shape-btn rounded-[4px] border border-border px-2 py-2 text-[0.7rem] font-bold tracking-[0.06em] uppercase cursor-pointer transition-colors"
+              >
+                {shape.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="range-pitch" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
+                Dot Pitch
+              </label>
+              <span id="val-pitch" class="font-mono text-xs text-ink tabular-nums">8px</span>
+            </div>
+            <input id="range-pitch" type="range" min="4" max="16" value="8" class="led-slider w-full" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="range-glow" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
+                Neon Bloom
+              </label>
+              <span id="val-glow" class="font-mono text-xs text-ink tabular-nums">48%</span>
+            </div>
+            <input id="range-glow" type="range" min="0" max="100" value="48" class="led-slider w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="range-off-opacity" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
+                Unlit Grid
+              </label>
+              <span id="val-off-opacity" class="font-mono text-xs text-ink tabular-nums">14%</span>
+            </div>
+            <input id="range-off-opacity" type="range" min="0" max="35" value="14" class="led-slider w-full" />
+          </div>
+
+          <label class="flex items-center justify-between rounded-[4px] border border-border px-3 py-2 cursor-pointer">
+            <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">CRT Scanlines</span>
+            <input id="toggle-crt" type="checkbox" class="accent-ink w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Card 3: Motion & Physics -->
+      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Motion &amp; Physics</h3>
+          <span class="font-mono text-xs text-muted-ink">60FPS LOOP</span>
+        </div>
+
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Direction
+          </span>
+          <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Scroll Direction">
+            {[
+              { id: 'left', label: '← Left' },
+              { id: 'right', label: '→ Right' },
+              { id: 'static', label: '• Static' },
+              { id: 'bounce', label: '↔ Bounce' },
+              { id: 'up', label: '↑ Up' },
+            ].map((dir) => (
+              <button
+                type="button"
+                data-direction={dir.id}
+                class="dir-btn rounded-[4px] border border-border px-2 py-2 text-[0.7rem] font-bold tracking-[0.04em] uppercase cursor-pointer transition-colors"
+              >
+                {dir.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="range-speed" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
+                Scroll Speed
+              </label>
+              <span id="val-speed" class="font-mono text-xs text-ink tabular-nums">45</span>
+            </div>
+            <input id="range-speed" type="range" min="0" max="100" value="45" class="led-slider w-full mt-2" />
+          </div>
+
+          <div>
+            <label for="select-effect" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+              Special Effect
+            </label>
+            <select
+              id="select-effect"
+              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+            >
+              <option value="none">None (Clean)</option>
+              <option value="pulse">Breathing Pulse</option>
+              <option value="wave">Sine Wave</option>
+              <option value="blink">Alert Blink</option>
+              <option value="rainbow">Rainbow Cycle</option>
+              <option value="crt">Retro CRT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="select-border" class="block text-[0.7rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-1.5">
+              Frame Border
+            </label>
+            <select
+              id="select-border"
+              class="w-full rounded-[4px] border border-border bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+            >
+              <option value="none">None</option>
+              <option value="marquee">Chasing Bulbs</option>
+              <option value="neon">Neon Frame</option>
+              <option value="strobe">Strobe Edge</option>
+            </select>
+          </div>
+
+          <label class="flex items-center justify-between rounded-[4px] border border-border px-3 py-2 cursor-pointer self-end">
+            <span class="text-[0.7rem] font-bold tracking-[0.08em] uppercase">Mirror X</span>
+            <input id="toggle-mirror-x" type="checkbox" class="accent-ink w-4 h-4 cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between rounded-[4px] border border-border px-3 py-2 cursor-pointer self-end">
+            <span class="text-[0.7rem] font-bold tracking-[0.08em] uppercase">Flip Y</span>
+            <input id="toggle-mirror-y" type="checkbox" class="accent-ink w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Card 4: Color & Audio Sync -->
+      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Color &amp; Audio Sync</h3>
+          <span class="font-mono text-xs text-muted-ink">SPECTRUM / MIC</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">LED Color</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="toggle-rainbow" type="checkbox" class="accent-ink w-3.5 h-3.5 cursor-pointer" />
+              <span class="text-[0.7rem] font-bold tracking-[0.08em] uppercase">Rainbow Mode</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {COLOR_SWATCHES.map((sw) => (
+              <button
+                type="button"
+                data-color-swatch={sw.hex}
+                title={sw.name}
+                aria-label={`Set LED color to ${sw.name}`}
+                class="w-7 h-7 rounded-[4px] border border-border cursor-pointer transition-transform hover:scale-105"
+                style={`background-color: ${sw.hex};`}
+              ></button>
+            ))}
+            <input
+              id="input-color-custom"
+              type="color"
+              value="#CB009E"
+              aria-label="Custom LED color"
+              class="w-8 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5"
+            />
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Matrix Background
+          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            {BG_SWATCHES.map((sw) => (
+              <button
+                type="button"
+                data-bg-swatch={sw.hex}
+                title={sw.name}
+                aria-label={`Set background color to ${sw.name}`}
+                class="w-7 h-7 rounded-[4px] border border-border cursor-pointer transition-transform hover:scale-105"
+                style={`background-color: ${sw.hex};`}
+              ></button>
+            ))}
+            <input
+              id="input-bg-custom"
+              type="color"
+              value="#000000"
+              aria-label="Custom background color"
+              class="w-8 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5"
+            />
+          </div>
+        </div>
+
+        <div class="rounded-[4px] border border-border bg-neutral-50 p-3.5 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">
+              Audio-Reactive Beat Sync
+            </p>
+            <p class="text-xs text-muted-ink mt-0.5">
+              Uses microphone locally to pulse LEDs to concert bass.
+            </p>
+          </div>
+          <button
+            id="btn-beat-studio"
+            type="button"
+            aria-pressed="false"
+            class="shrink-0 rounded-[4px] border border-ink bg-canvas text-ink px-3.5 py-2 text-[0.7rem] font-bold tracking-[0.08em] uppercase hover:bg-ink hover:text-canvas transition-colors cursor-pointer"
+          >
+            Enable Mic
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -12,6 +12,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.3.5"
   }
 }

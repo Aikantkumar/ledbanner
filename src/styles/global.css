@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-action: #663F4C;
+  --color-ink: #000000;
+  --color-muted-ink: #3B393D;
+  --color-border: #89868A;
+  --color-canvas: #FFFFFF;
+  --color-surface-dark: #000000;
+  --color-accent-violet: #550098;
+  --color-accent-magenta: #CB009E;
+  --color-accent-olive: #727D00;
+  --color-accent-amber: #A1490F;
+
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sharp: 4px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #000000;
+    color: #000000;
+    font-family: var(--font-sans);
+  }
+
+  section[id] {
+    scroll-margin-top: 1.5rem;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Crisp focus ring matching DESIGN.md accessibility rules */
+  :focus-visible {
+    outline: 2px solid #663F4C;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom hairline range slider for calculator-style utility cards */
+input[type="range"].led-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: #89868A;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+input[type="range"].led-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #000000;
+  border: 1px solid #000000;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type="range"].led-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #000000;
+  border: 1px solid #000000;
+  border-radius: 2px;
+  cursor: pointer;
+}
