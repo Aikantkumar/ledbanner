@@ -1,0 +1,509 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GraffitiStage from '../components/GraffitiStage.astro';
+import GraffitiStudio from '../components/GraffitiStudio.astro';
+import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.astro';
+---
+
+<Layout
+  title="Graffiti Text Banner Generator — Layered Wildstyle, Bubble & Tag Studio | ledbanner.com"
+  description="Create custom multi-layer graffiti text banners with 3D block extrusion, outer halos, paint drips, spray mist, street add-ons, and transparent PNG or WebM export."
+>
+  <main>
+    <GraffitiStage />
+    <GraffitiStudio />
+    <GraffitiPresetsAndExport />
+  </main>
+
+  <script>
+    import QRCode from 'qrcode';
+    import {
+      DEFAULT_GRAFFITI_CONFIG,
+      GRAFFITI_PALETTES,
+      GRAFFITI_PRESETS,
+      decodeGraffitiConfigFromUrl,
+      encodeGraffitiConfigToUrl,
+      type Graffiti3DAngle,
+      type GraffitiAddon,
+      type GraffitiAlign,
+      type GraffitiAnimation,
+      type GraffitiBackdrop,
+      type GraffitiConfig,
+      type GraffitiFillMode,
+    } from '../lib/graffitiConfig';
+    import { GraffitiEngine } from '../lib/graffitiRenderer';
+
+    const STORAGE_KEY = 'ledbanner_graffiti_saved_v1';
+
+    const initialConfig: GraffitiConfig = {
+      ...DEFAULT_GRAFFITI_CONFIG,
+      ...decodeGraffitiConfigFromUrl(window.location.search),
+    };
+
+    const canvas = document.getElementById('graf-canvas') as HTMLCanvasElement;
+    const engine = new GraffitiEngine(canvas, initialConfig);
+    engine.start();
+
+    document.fonts?.ready.then(() => {
+      engine.resize();
+    });
+
+    const ro = new ResizeObserver(() => engine.resize());
+    ro.observe(canvas);
+
+    // Elements
+    const quickText = document.getElementById('graf-quick-text') as HTMLInputElement;
+    const studioText = document.getElementById('graf-studio-text') as HTMLTextAreaElement;
+    const layerBadge = document.getElementById('graf-layer-badge')!;
+    const selectFont = document.getElementById('graf-select-font') as HTMLSelectElement;
+
+    const rangeFontsize = document.getElementById('graf-range-fontsize') as HTMLInputElement;
+    const valFontsize = document.getElementById('graf-val-fontsize')!;
+    const rangeSpacing = document.getElementById('graf-range-spacing') as HTMLInputElement;
+    const valSpacing = document.getElementById('graf-val-spacing')!;
+    const rangeSlant = document.getElementById('graf-range-slant') as HTMLInputElement;
+    const valSlant = document.getElementById('graf-val-slant')!;
+    const rangeCurve = document.getElementById('graf-range-curve') as HTMLInputElement;
+    const valCurve = document.getElementById('graf-val-curve')!;
+
+    const toggleFill = document.getElementById('graf-toggle-fill') as HTMLInputElement;
+    const colorFill1 = document.getElementById('graf-color-fill1') as HTMLInputElement;
+    const colorFill2 = document.getElementById('graf-color-fill2') as HTMLInputElement;
+    const colorFill3 = document.getElementById('graf-color-fill3') as HTMLInputElement;
+    const toggleHighlight = document.getElementById('graf-toggle-highlight') as HTMLInputElement;
+    const colorHighlight = document.getElementById('graf-color-highlight') as HTMLInputElement;
+
+    const toggle3d = document.getElementById('graf-toggle-3d') as HTMLInputElement;
+    const color3d = document.getElementById('graf-color-3d') as HTMLInputElement;
+    const range3d = document.getElementById('graf-range-3d') as HTMLInputElement;
+    const val3d = document.getElementById('graf-val-3d')!;
+
+    const toggleOutline = document.getElementById('graf-toggle-outline') as HTMLInputElement;
+    const colorOutline = document.getElementById('graf-color-outline') as HTMLInputElement;
+    const rangeOutline = document.getElementById('graf-range-outline') as HTMLInputElement;
+    const valOutline = document.getElementById('graf-val-outline')!;
+
+    const toggleHalo = document.getElementById('graf-toggle-halo') as HTMLInputElement;
+    const colorHalo = document.getElementById('graf-color-halo') as HTMLInputElement;
+    const rangeHalo = document.getElementById('graf-range-halo') as HTMLInputElement;
+    const valHalo = document.getElementById('graf-val-halo')!;
+
+    const toggleDrips = document.getElementById('graf-toggle-drips') as HTMLInputElement;
+    const rangeDrips = document.getElementById('graf-range-drips') as HTMLInputElement;
+    const valDrips = document.getElementById('graf-val-drips')!;
+    const toggleSpray = document.getElementById('graf-toggle-spray') as HTMLInputElement;
+    const colorSpray = document.getElementById('graf-color-spray') as HTMLInputElement;
+    const selectAnim = document.getElementById('graf-select-anim') as HTMLSelectElement;
+    const colorAddon = document.getElementById('graf-color-addon') as HTMLInputElement;
+    const rangeBgBright = document.getElementById('graf-range-bg-bright') as HTMLInputElement;
+    const valBgBright = document.getElementById('graf-val-bg-bright')!;
+
+    const shareUrlInput = document.getElementById('graf-share-url') as HTMLInputElement;
+    const qrCanvas = document.getElementById('graf-qr-canvas') as HTMLCanvasElement;
+
+    function toggleBtnState(el: HTMLElement, active: boolean) {
+      el.classList.toggle('bg-ink', active);
+      el.classList.toggle('text-canvas', active);
+      el.classList.toggle('border-ink', active);
+    }
+
+    let qrTimer: number | null = null;
+    function updateShareAndQr(cfg: GraffitiConfig) {
+      const shareUrl = encodeGraffitiConfigToUrl(cfg);
+      shareUrlInput.value = shareUrl;
+      if (qrTimer) window.clearTimeout(qrTimer);
+      qrTimer = window.setTimeout(() => {
+        QRCode.toCanvas(qrCanvas, shareUrl, {
+          width: 180,
+          margin: 2,
+          color: { dark: '#000000', light: '#FFFFFF' },
+        }).catch(() => {});
+      }, 150);
+    }
+
+    function countActiveLayers(cfg: GraffitiConfig): number {
+      let count = 0;
+      if (cfg.showFill) count++;
+      if (cfg.showOutline) count++;
+      if (cfg.showHalo) count++;
+      if (cfg.show3D) count++;
+      if (cfg.showHighlight) count++;
+      if (cfg.showDrips) count++;
+      if (cfg.showSprayMist) count++;
+      if (cfg.addon !== 'none') count++;
+      return count;
+    }
+
+    function syncUiFromConfig(cfg: GraffitiConfig) {
+      quickText.value = cfg.text.replace(/\n/g, ' / ');
+      studioText.value = cfg.text;
+      selectFont.value = cfg.font;
+      layerBadge.textContent = `${countActiveLayers(cfg)} Active Layers`;
+
+      rangeFontsize.value = String(cfg.fontSize);
+      valFontsize.textContent = `${cfg.fontSize}px`;
+      rangeSpacing.value = String(cfg.letterSpacing);
+      valSpacing.textContent = `${cfg.letterSpacing}px`;
+      rangeSlant.value = String(cfg.slant);
+      valSlant.textContent = `${cfg.slant}°`;
+      rangeCurve.value = String(cfg.curve);
+      valCurve.textContent = `${cfg.curve}%`;
+
+      toggleFill.checked = cfg.showFill;
+      colorFill1.value = cfg.fillColor;
+      colorFill2.value = cfg.fillColor2;
+      colorFill3.value = cfg.fillColor3;
+      toggleHighlight.checked = cfg.showHighlight;
+      colorHighlight.value = cfg.highlightColor;
+
+      toggle3d.checked = cfg.show3D;
+      color3d.value = cfg.shadow3DColor;
+      range3d.value = String(cfg.shadow3DDepth);
+      val3d.textContent = `${cfg.shadow3DDepth}px`;
+
+      toggleOutline.checked = cfg.showOutline;
+      colorOutline.value = cfg.outlineColor;
+      rangeOutline.value = String(cfg.outlineWidth);
+      valOutline.textContent = `${cfg.outlineWidth}px`;
+
+      toggleHalo.checked = cfg.showHalo;
+      colorHalo.value = cfg.haloColor;
+      rangeHalo.value = String(cfg.haloWidth);
+      valHalo.textContent = `${cfg.haloWidth}px`;
+
+      toggleDrips.checked = cfg.showDrips;
+      rangeDrips.value = String(cfg.dripLength);
+      valDrips.textContent = `${cfg.dripLength}px`;
+      toggleSpray.checked = cfg.showSprayMist;
+      colorSpray.value = cfg.sprayColor;
+      selectAnim.value = cfg.animation;
+      colorAddon.value = cfg.addonColor;
+      rangeBgBright.value = String(cfg.backdropBrightness);
+      valBgBright.textContent = `${cfg.backdropBrightness}%`;
+
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-align]').forEach((b) =>
+        toggleBtnState(b, b.dataset.grafAlign === cfg.align)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-fillmode]').forEach((b) =>
+        toggleBtnState(b, b.dataset.grafFillmode === cfg.fillMode)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-3dangle]').forEach((b) =>
+        toggleBtnState(b, b.dataset.graf3dangle === cfg.shadow3DAngle)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-addon]').forEach((b) =>
+        toggleBtnState(b, b.dataset.grafAddon === cfg.addon)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-backdrop]').forEach((b) =>
+        toggleBtnState(b, b.dataset.grafBackdrop === cfg.backdrop)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-graf-font-card]').forEach((b) =>
+        toggleBtnState(b, b.dataset.grafFontCard === cfg.font)
+      );
+
+      updateShareAndQr(cfg);
+    }
+
+    function applyPartial(patch: Partial<GraffitiConfig>) {
+      engine.updateConfig(patch);
+      syncUiFromConfig(engine.getConfig());
+    }
+
+    syncUiFromConfig(initialConfig);
+
+    // Quick & Studio text inputs
+    quickText.addEventListener('input', () => {
+      const normalized = quickText.value.replace(/\s*\/\s*/g, '\n');
+      applyPartial({ text: normalized });
+    });
+    studioText.addEventListener('input', () => applyPartial({ text: studioText.value }));
+
+    // Font category filter & visual font cards
+    const catBtns = document.querySelectorAll<HTMLButtonElement>('[data-graf-font-cat]');
+    const fontCards = document.querySelectorAll<HTMLButtonElement>('[data-graf-font-card]');
+    function setFontCategory(cat: string) {
+      catBtns.forEach((b) => toggleBtnState(b, b.dataset.grafFontCat === cat));
+      Array.from(selectFont.options).forEach((opt) => {
+        const match = cat === 'all' || opt.dataset.category === cat;
+        opt.hidden = !match;
+      });
+      fontCards.forEach((card) => {
+        const match = cat === 'all' || card.dataset.category === cat;
+        card.classList.toggle('hidden', !match);
+      });
+    }
+    setFontCategory('all');
+    catBtns.forEach((btn) =>
+      btn.addEventListener('click', () => setFontCategory(btn.dataset.grafFontCat || 'all'))
+    );
+    fontCards.forEach((card) =>
+      card.addEventListener('click', () =>
+        applyPartial({ font: card.dataset.grafFontCard || DEFAULT_GRAFFITI_CONFIG.font })
+      )
+    );
+
+    selectFont.addEventListener('change', () => applyPartial({ font: selectFont.value }));
+    rangeFontsize.addEventListener('input', () => applyPartial({ fontSize: Number(rangeFontsize.value) }));
+    rangeSpacing.addEventListener('input', () => applyPartial({ letterSpacing: Number(rangeSpacing.value) }));
+    rangeSlant.addEventListener('input', () => applyPartial({ slant: Number(rangeSlant.value) }));
+    rangeCurve.addEventListener('input', () => applyPartial({ curve: Number(rangeCurve.value) }));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-align]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ align: (btn.dataset.grafAlign as GraffitiAlign) || 'center' })
+      )
+    );
+
+    // Palettes & Shuffle
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-palette]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const pal = GRAFFITI_PALETTES.find((p) => p.name === btn.dataset.grafPalette);
+        if (pal) {
+          applyPartial({
+            fillColor: pal.fill1,
+            fillColor2: pal.fill2,
+            fillColor3: pal.fill3,
+            shadow3DColor: pal.shadow,
+            haloColor: pal.halo,
+            sprayColor: pal.spray,
+          });
+        }
+      })
+    );
+
+    document.getElementById('graf-btn-shuffle')?.addEventListener('click', () => {
+      const pal = GRAFFITI_PALETTES[Math.floor(Math.random() * GRAFFITI_PALETTES.length)];
+      applyPartial({
+        fillColor: pal.fill1,
+        fillColor2: pal.fill2,
+        fillColor3: pal.fill3,
+        shadow3DColor: pal.shadow,
+        haloColor: pal.halo,
+        sprayColor: pal.spray,
+      });
+    });
+
+    // Fill & Highlights
+    toggleFill.addEventListener('change', () => applyPartial({ showFill: toggleFill.checked }));
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-fillmode]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ fillMode: (btn.dataset.grafFillmode as GraffitiFillMode) || 'gradient' })
+      )
+    );
+    colorFill1.addEventListener('input', () => applyPartial({ fillColor: colorFill1.value }));
+    colorFill2.addEventListener('input', () => applyPartial({ fillColor2: colorFill2.value }));
+    colorFill3.addEventListener('input', () => applyPartial({ fillColor3: colorFill3.value }));
+    toggleHighlight.addEventListener('change', () => applyPartial({ showHighlight: toggleHighlight.checked }));
+    colorHighlight.addEventListener('input', () => applyPartial({ highlightColor: colorHighlight.value }));
+
+    // 3D Extrusion, Keyline & Halo
+    toggle3d.addEventListener('change', () => applyPartial({ show3D: toggle3d.checked }));
+    color3d.addEventListener('input', () => applyPartial({ shadow3DColor: color3d.value }));
+    range3d.addEventListener('input', () => applyPartial({ shadow3DDepth: Number(range3d.value) }));
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-3dangle]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ shadow3DAngle: (btn.dataset.graf3dangle as Graffiti3DAngle) || 'br' })
+      )
+    );
+
+    toggleOutline.addEventListener('change', () => applyPartial({ showOutline: toggleOutline.checked }));
+    colorOutline.addEventListener('input', () => applyPartial({ outlineColor: colorOutline.value }));
+    rangeOutline.addEventListener('input', () => applyPartial({ outlineWidth: Number(rangeOutline.value) }));
+
+    toggleHalo.addEventListener('change', () => applyPartial({ showHalo: toggleHalo.checked }));
+    colorHalo.addEventListener('input', () => applyPartial({ haloColor: colorHalo.value }));
+    rangeHalo.addEventListener('input', () => applyPartial({ haloWidth: Number(rangeHalo.value) }));
+
+    // Drips, Spray, Motion, Addons & Backdrop
+    toggleDrips.addEventListener('change', () => applyPartial({ showDrips: toggleDrips.checked }));
+    rangeDrips.addEventListener('input', () => applyPartial({ dripLength: Number(rangeDrips.value) }));
+    toggleSpray.addEventListener('change', () => applyPartial({ showSprayMist: toggleSpray.checked }));
+    colorSpray.addEventListener('input', () => applyPartial({ sprayColor: colorSpray.value }));
+    selectAnim.addEventListener('change', () =>
+      applyPartial({ animation: (selectAnim.value as GraffitiAnimation) || 'static' })
+    );
+
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-addon]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ addon: (btn.dataset.grafAddon as GraffitiAddon) || 'none' })
+      )
+    );
+    colorAddon.addEventListener('input', () => applyPartial({ addonColor: colorAddon.value }));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-backdrop]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ backdrop: (btn.dataset.grafBackdrop as GraffitiBackdrop) || 'brick' })
+      )
+    );
+    rangeBgBright.addEventListener('input', () =>
+      applyPartial({ backdropBrightness: Number(rangeBgBright.value) })
+    );
+
+    // Custom Wall Photo Upload
+    document.getElementById('graf-upload-bg')?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          engine.setCustomBgImage(img);
+          applyPartial({ backdrop: 'custom', backdropBrightness: 50 });
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Reset Defaults
+    document.getElementById('graf-btn-reset')?.addEventListener('click', () => {
+      engine.setCustomBgImage(null);
+      applyPartial({ ...DEFAULT_GRAFFITI_CONFIG });
+    });
+
+    // Presets
+    document.querySelectorAll<HTMLButtonElement>('[data-graf-preset]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const found = GRAFFITI_PRESETS.find((p) => p.id === btn.dataset.grafPreset);
+        if (found) {
+          applyPartial({ ...DEFAULT_GRAFFITI_CONFIG, ...found.config });
+          document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      })
+    );
+
+    // Local Saved Pieces
+    const savedWrap = document.getElementById('graf-saved-wrap')!;
+    const savedList = document.getElementById('graf-saved-list')!;
+    function renderSaved() {
+      let items: GraffitiConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      if (!items.length) {
+        savedWrap.classList.add('hidden');
+        return;
+      }
+      savedWrap.classList.remove('hidden');
+      savedList.innerHTML = '';
+      items.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center rounded-[4px] border border-border bg-neutral-50 overflow-hidden';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-ink hover:bg-neutral-200 cursor-pointer max-w-[220px] truncate';
+        loadBtn.textContent = (item.text || 'Untitled').replace(/\n/g, ' / ');
+        loadBtn.addEventListener('click', () => applyPartial(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2 py-1.5 text-xs text-muted-ink hover:text-ink border-l border-border/50 cursor-pointer';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', 'Delete saved piece');
+        delBtn.addEventListener('click', () => {
+          items.splice(idx, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          renderSaved();
+        });
+
+        chip.append(loadBtn, delBtn);
+        savedList.appendChild(chip);
+      });
+    }
+
+    document.getElementById('graf-btn-save-local')?.addEventListener('click', () => {
+      let items: GraffitiConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      items.unshift(engine.getConfig());
+      items = items.slice(0, 8);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderSaved();
+    });
+    renderSaved();
+
+    // Fullscreen
+    const stageWrapper = document.getElementById('graf-stage-wrapper')!;
+    const fullscreenHud = document.getElementById('graf-fullscreen-hud')!;
+    document.getElementById('graf-btn-fullscreen')?.addEventListener('click', async () => {
+      if (!document.fullscreenElement) await stageWrapper.requestFullscreen();
+      else await document.exitFullscreen();
+    });
+    document.getElementById('graf-btn-exit-fullscreen')?.addEventListener('click', () =>
+      document.exitFullscreen()
+    );
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      if (isFs) {
+        canvas.style.height = '100vh';
+        fullscreenHud.classList.remove('hidden');
+        fullscreenHud.classList.add('flex');
+      } else {
+        canvas.style.height = '';
+        fullscreenHud.classList.add('hidden');
+        fullscreenHud.classList.remove('flex');
+      }
+      engine.resize();
+    });
+
+    // Exports
+    document.getElementById('graf-btn-export-transparent')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `graffiti-cutout-${Date.now()}.png`;
+      a.href = engine.exportPng(true);
+      a.click();
+    });
+
+    document.getElementById('graf-btn-export-scene')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `graffiti-wall-${Date.now()}.png`;
+      a.href = engine.exportPng(false);
+      a.click();
+    });
+
+    const btnExportWebm = document.getElementById('graf-btn-export-webm') as HTMLButtonElement;
+    btnExportWebm?.addEventListener('click', () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        alert('WebM recording is not supported in this browser.');
+        return;
+      }
+      const stream = canvas.captureStream(60);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `graffiti-loop-${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        btnExportWebm.textContent = 'Record 4s WebM';
+        btnExportWebm.disabled = false;
+      };
+      btnExportWebm.textContent = 'Recording (4s)…';
+      btnExportWebm.disabled = true;
+      recorder.start();
+      window.setTimeout(() => recorder.stop(), 4000);
+    });
+
+    const btnCopyUrl = document.getElementById('graf-btn-copy-url') as HTMLButtonElement;
+    btnCopyUrl?.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(shareUrlInput.value);
+      btnCopyUrl.textContent = 'Copied!';
+      window.setTimeout(() => {
+        btnCopyUrl.textContent = 'Copy';
+      }, 1500);
+    });
+  </script>
+</Layout>

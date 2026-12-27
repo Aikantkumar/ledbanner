@@ -1,0 +1,395 @@
+---
+import {
+  GRAFFITI_FONT_CATEGORIES,
+  GRAFFITI_FONT_OPTIONS,
+  GRAFFITI_PALETTES,
+} from '../lib/graffitiConfig';
+---
+
+<section id="studio" class="bg-canvas text-ink px-6 py-16 md:px-12">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-border/40">
+      <div>
+        <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-action mb-2">
+          01 / Multi-Layer Graffiti Studio
+        </p>
+        <h2 class="text-[2.25rem] md:text-[3rem] font-bold leading-[0.95] tracking-[-0.03em]">
+          Lettering, 3D Extrusion &amp; Layer Stack
+        </h2>
+      </div>
+      <button
+        id="graf-btn-reset"
+        type="button"
+        class="self-start md:self-auto rounded-[4px] border border-border px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink hover:bg-neutral-100 transition-colors cursor-pointer"
+      >
+        Reset Defaults
+      </button>
+    </div>
+
+    <!-- Calculator-Style Utility Cards Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Card 1: Lettering & Warp Geometry -->
+      <div class="rounded-[4px] border border-border bg-canvas p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">
+            A. Lettering &amp; Warp Geometry
+          </h3>
+          <span class="font-mono text-xs text-muted-ink">Text / Style / Curve</span>
+        </div>
+
+        <div>
+          <label for="graf-studio-text" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Graffiti Text (Multi-line supported)
+          </label>
+          <textarea
+            id="graf-studio-text"
+            name="studioGraffitiText"
+            rows="2"
+            autocomplete="off"
+            placeholder="Type your tag or crew name…"
+            class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 font-mono text-sm text-ink focus:outline-none focus:border-ink focus:ring-2 focus:ring-action resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Font Category Filter & Visual Font Grid -->
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Graffiti Style Category
+          </span>
+          <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Font category filter">
+            {GRAFFITI_FONT_CATEGORIES.map((cat) => (
+              <button
+                type="button"
+                data-graf-font-cat={cat.id}
+                class="rounded-[4px] border border-border px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.06em] uppercase hover:border-ink transition-colors cursor-pointer"
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            id="graf-font-grid"
+            class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1"
+            role="group"
+            aria-label="Graffiti font styles"
+          >
+            {GRAFFITI_FONT_OPTIONS.map((f) => (
+              <button
+                type="button"
+                data-graf-font-card={f.value}
+                data-category={f.category}
+                class="rounded-[4px] border border-border bg-canvas px-3 py-2 text-left hover:border-ink transition-colors cursor-pointer flex flex-col justify-between gap-1"
+              >
+                <span
+                  class="text-base leading-tight truncate block w-full"
+                  style={`font-family: ${f.value}; font-weight: ${f.weight || 400};`}
+                >
+                  STREET
+                </span>
+                <span class="text-[0.65rem] font-mono uppercase tracking-[0.04em] opacity-75 truncate block w-full">
+                  {f.label} · {f.style}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="graf-select-font" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+              Quick Font Select
+            </label>
+            <select
+              id="graf-select-font"
+              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:outline-none focus:border-ink"
+            >
+              {GRAFFITI_FONT_OPTIONS.map((f) => (
+                <option value={f.value} data-category={f.category}>
+                  {f.label} — {f.style}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+              Alignment
+            </span>
+            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Text alignment">
+              <button type="button" data-graf-align="left" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Left</button>
+              <button type="button" data-graf-align="center" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Center</button>
+              <button type="button" data-graf-align="right" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Right</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1.5">
+              <label for="graf-range-fontsize" class="font-sans font-bold uppercase tracking-[0.08em] text-muted-ink">Size</label>
+              <span id="graf-val-fontsize" class="tabular-nums text-ink">108px</span>
+            </div>
+            <input id="graf-range-fontsize" type="range" min="44" max="150" value="108" class="led-slider w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1.5">
+              <label for="graf-range-spacing" class="font-sans font-bold uppercase tracking-[0.08em] text-muted-ink">Letter Spacing</label>
+              <span id="graf-val-spacing" class="tabular-nums text-ink">4px</span>
+            </div>
+            <input id="graf-range-spacing" type="range" min="-8" max="24" value="4" class="led-slider w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1.5">
+              <label for="graf-range-slant" class="font-sans font-bold uppercase tracking-[0.08em] text-muted-ink">Wildstyle Slant</label>
+              <span id="graf-val-slant" class="tabular-nums text-ink">-8°</span>
+            </div>
+            <input id="graf-range-slant" type="range" min="-20" max="20" value="-8" class="led-slider w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1.5">
+              <label for="graf-range-curve" class="font-sans font-bold uppercase tracking-[0.08em] text-muted-ink">Arch / Sag Warp</label>
+              <span id="graf-val-curve" class="tabular-nums text-ink">14%</span>
+            </div>
+            <input id="graf-range-curve" type="range" min="-60" max="60" value="14" class="led-slider w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Fill, Gradient & Street Palettes -->
+      <div class="rounded-[4px] border border-border bg-canvas p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">
+            B. Fill Layer &amp; Street Palettes
+          </h3>
+          <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+            <input id="graf-toggle-fill" type="checkbox" checked class="accent-ink w-4 h-4" />
+            Visible
+          </label>
+        </div>
+
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Quick Street Palettes
+          </span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {GRAFFITI_PALETTES.map((pal) => (
+              <button
+                type="button"
+                data-graf-palette={pal.name}
+                class="flex items-center gap-2 rounded-[4px] border border-border px-2.5 py-2 text-left hover:border-ink transition-colors cursor-pointer"
+              >
+                <span class="flex items-center -space-x-1 shrink-0" aria-hidden="true">
+                  <span class="w-3 h-3 rounded-[2px] border border-ink/30" style={`background:${pal.fill1}`}></span>
+                  <span class="w-3 h-3 rounded-[2px] border border-ink/30" style={`background:${pal.fill2}`}></span>
+                  <span class="w-3 h-3 rounded-[2px] border border-ink/30" style={`background:${pal.fill3}`}></span>
+                </span>
+                <span class="text-[0.7rem] font-bold uppercase tracking-[0.04em] truncate">{pal.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Fill Mode
+          </span>
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Fill mode">
+            <button type="button" data-graf-fillmode="solid" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Solid</button>
+            <button type="button" data-graf-fillmode="gradient" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Gradient</button>
+            <button type="button" data-graf-fillmode="chrome" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Chrome</button>
+            <button type="button" data-graf-fillmode="halftone" class="rounded-[4px] border border-border py-2 text-xs font-bold uppercase cursor-pointer">Halftone</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="graf-color-fill1" class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-1.5">Top / Primary</label>
+            <input id="graf-color-fill1" type="color" value="#FF2E93" class="w-full h-9 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+          </div>
+          <div>
+            <label for="graf-color-fill2" class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-1.5">Mid / Accent</label>
+            <input id="graf-color-fill2" type="color" value="#FFE600" class="w-full h-9 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+          </div>
+          <div>
+            <label for="graf-color-fill3" class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-1.5">Bottom / Fade</label>
+            <input id="graf-color-fill3" type="color" value="#00E5FF" class="w-full h-9 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-border/30">
+          <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+            <input id="graf-toggle-highlight" type="checkbox" checked class="accent-ink w-4 h-4" />
+            Inner Glossy Highlights
+          </label>
+          <input id="graf-color-highlight" type="color" value="#FFFFFF" aria-label="Highlight color" class="w-10 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+        </div>
+      </div>
+
+      <!-- Card 3: 3D Extrusion, Keyline & Forcefield Halo -->
+      <div class="rounded-[4px] border border-border bg-canvas p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">
+            C. 3D Extrusion, Keyline &amp; Halo
+          </h3>
+          <span class="font-mono text-xs text-muted-ink">Depth Stack</span>
+        </div>
+
+        <!-- 3D Extrusion Layer -->
+        <div class="rounded-[4px] border border-border/60 p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+              <input id="graf-toggle-3d" type="checkbox" checked class="accent-ink w-4 h-4" />
+              3D Block Extrusion
+            </label>
+            <input id="graf-color-3d" type="color" value="#550098" aria-label="3D extrusion color" class="w-10 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <label for="graf-range-3d" class="font-sans font-bold uppercase tracking-[0.06em] text-muted-ink">Depth</label>
+                <span id="graf-val-3d" class="tabular-nums text-ink">16px</span>
+              </div>
+              <input id="graf-range-3d" type="range" min="2" max="32" value="16" class="led-slider w-full" />
+            </div>
+            <div>
+              <span class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-1">Angle</span>
+              <div class="grid grid-cols-5 gap-1" role="group" aria-label="3D extrusion angle">
+                <button type="button" data-graf-3dangle="br" class="rounded-[4px] border border-border py-1 text-[0.65rem] font-mono font-bold cursor-pointer" title="Bottom Right">↘</button>
+                <button type="button" data-graf-3dangle="bl" class="rounded-[4px] border border-border py-1 text-[0.65rem] font-mono font-bold cursor-pointer" title="Bottom Left">↙</button>
+                <button type="button" data-graf-3dangle="down" class="rounded-[4px] border border-border py-1 text-[0.65rem] font-mono font-bold cursor-pointer" title="Straight Down">↓</button>
+                <button type="button" data-graf-3dangle="tr" class="rounded-[4px] border border-border py-1 text-[0.65rem] font-mono font-bold cursor-pointer" title="Top Right">↗</button>
+                <button type="button" data-graf-3dangle="tl" class="rounded-[4px] border border-border py-1 text-[0.65rem] font-mono font-bold cursor-pointer" title="Top Left">↖</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outline Keyline & Outer Halo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-[4px] border border-border/60 p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+                <input id="graf-toggle-outline" type="checkbox" checked class="accent-ink w-4 h-4" />
+                Keyline
+              </label>
+              <input id="graf-color-outline" type="color" value="#000000" aria-label="Outline color" class="w-9 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <label for="graf-range-outline" class="font-sans font-bold uppercase tracking-[0.06em] text-muted-ink">Width</label>
+                <span id="graf-val-outline" class="tabular-nums text-ink">7px</span>
+              </div>
+              <input id="graf-range-outline" type="range" min="1" max="18" value="7" class="led-slider w-full" />
+            </div>
+          </div>
+
+          <div class="rounded-[4px] border border-border/60 p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+                <input id="graf-toggle-halo" type="checkbox" checked class="accent-ink w-4 h-4" />
+                Outer Halo
+              </label>
+              <input id="graf-color-halo" type="color" value="#FFFFFF" aria-label="Halo color" class="w-9 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <label for="graf-range-halo" class="font-sans font-bold uppercase tracking-[0.06em] text-muted-ink">Spread</label>
+                <span id="graf-val-halo" class="tabular-nums text-ink">16px</span>
+              </div>
+              <input id="graf-range-halo" type="range" min="2" max="28" value="16" class="led-slider w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Drips, Spray Mist, Add-ons & Wall Backdrop -->
+      <div class="rounded-[4px] border border-border bg-canvas p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-border/40 pb-3">
+          <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">
+            D. Drips, Spray Mist &amp; Wall Surface
+          </h3>
+          <span class="font-mono text-xs text-muted-ink">FX &amp; Environment</span>
+        </div>
+
+        <!-- Drips & Spray Mist -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-[4px] border border-border/60 p-3.5 flex flex-col gap-2.5">
+            <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+              <input id="graf-toggle-drips" type="checkbox" checked class="accent-ink w-4 h-4" />
+              Paint Drips
+            </label>
+            <div class="flex justify-between text-xs font-mono">
+              <label for="graf-range-drips" class="font-sans font-bold uppercase tracking-[0.06em] text-muted-ink">Drip Length</label>
+              <span id="graf-val-drips" class="tabular-nums text-ink">42px</span>
+            </div>
+            <input id="graf-range-drips" type="range" min="10" max="90" value="42" class="led-slider w-full" />
+          </div>
+
+          <div class="rounded-[4px] border border-border/60 p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer">
+                <input id="graf-toggle-spray" type="checkbox" checked class="accent-ink w-4 h-4" />
+                Spray Mist
+              </label>
+              <input id="graf-color-spray" type="color" value="#CB009E" aria-label="Spray mist color" class="w-9 h-7 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+            </div>
+            <div>
+              <label for="graf-select-anim" class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-1">Motion Effect</label>
+              <select id="graf-select-anim" class="w-full rounded-[4px] border border-border bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink">
+                <option value="static">Static Print</option>
+                <option value="rainbow">Rainbow Flow (Video)</option>
+                <option value="pulse">Beat Pulse (Video)</option>
+                <option value="glitch">Street Glitch (Video)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Street Add-ons -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[200px]">
+            <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+              Street Add-Ons
+            </span>
+            <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Street add-ons">
+              <button type="button" data-graf-addon="none" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">None</button>
+              <button type="button" data-graf-addon="crown" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Crown</button>
+              <button type="button" data-graf-addon="stars" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Stars</button>
+              <button type="button" data-graf-addon="arrows" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Arrows</button>
+              <button type="button" data-graf-addon="bolts" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Bolts</button>
+            </div>
+          </div>
+          <div>
+            <label for="graf-color-addon" class="block text-[0.7rem] font-bold uppercase tracking-[0.06em] text-muted-ink mb-2">Add-on</label>
+            <input id="graf-color-addon" type="color" value="#FFE600" class="w-11 h-8 rounded-[4px] border border-border bg-canvas cursor-pointer p-0.5" />
+          </div>
+        </div>
+
+        <!-- Wall Backdrop & Brightness -->
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
+            Wall Surface Backdrop
+          </span>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-3" role="group" aria-label="Wall backdrop">
+            <button type="button" data-graf-backdrop="brick" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Brick</button>
+            <button type="button" data-graf-backdrop="concrete" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Concrete</button>
+            <button type="button" data-graf-backdrop="subway" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Subway</button>
+            <button type="button" data-graf-backdrop="void" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Void</button>
+            <button type="button" data-graf-backdrop="transparent" class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer">Alpha</button>
+            <label class="rounded-[4px] border border-border py-1.5 text-[0.65rem] font-bold uppercase cursor-pointer text-center hover:border-ink">
+              Photo
+              <input id="graf-upload-bg" type="file" accept="image/*" class="sr-only" />
+            </label>
+          </div>
+          <div class="flex justify-between text-xs font-mono mb-1">
+            <label for="graf-range-bg-bright" class="font-sans font-bold uppercase tracking-[0.06em] text-muted-ink">Wall Lighting</label>
+            <span id="graf-val-bg-bright" class="tabular-nums text-ink">38%</span>
+          </div>
+          <input id="graf-range-bg-bright" type="range" min="10" max="100" value="38" class="led-slider w-full" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

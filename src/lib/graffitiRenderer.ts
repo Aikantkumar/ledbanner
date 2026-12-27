@@ -373,7 +373,13 @@ export class GraffitiEngine {
       fontSize = Math.round(fontSize * (1 + Math.sin(elapsed * 4) * 0.035));
     }
 
-    const fontWeight = cfg.font.includes('Syne') ? '800' : cfg.font.includes('Stardos') ? '700' : '400';
+    const fontWeight = cfg.font.includes('Londrina Solid')
+      ? '900'
+      : cfg.font.includes('Syne')
+        ? '800'
+        : cfg.font.includes('Stardos')
+          ? '700'
+          : '400';
     ctx.font = `${fontWeight} ${fontSize}px ${cfg.font}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';

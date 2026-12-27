@@ -1,4 +1,12 @@
-export type GraffitiFontCategory = 'all' | 'wildstyle' | 'bubble' | 'tag' | 'stencil';
+export type GraffitiFontCategory =
+  | 'all'
+  | 'simple'
+  | 'bubble'
+  | 'throwup'
+  | 'tag'
+  | 'semi-wildstyle'
+  | 'wildstyle'
+  | 'stencil';
 export type GraffitiFillMode = 'solid' | 'gradient' | 'chrome' | 'halftone';
 export type Graffiti3DAngle = 'br' | 'bl' | 'tr' | 'tl' | 'down';
 export type GraffitiBackdrop = 'void' | 'concrete' | 'brick' | 'subway' | 'transparent' | 'custom';
@@ -117,30 +125,52 @@ export interface GraffitiFontOption {
 
 export const GRAFFITI_FONT_CATEGORIES: { id: GraffitiFontCategory; label: string }[] = [
   { id: 'all', label: 'All Styles' },
-  { id: 'wildstyle', label: 'Wildstyle & Sharp' },
-  { id: 'bubble', label: 'Bubble & Throw-Up' },
-  { id: 'tag', label: 'Tag & Handstyle' },
+  { id: 'simple', label: 'Simple-Style' },
+  { id: 'bubble', label: 'Bubble Letters' },
+  { id: 'throwup', label: 'Throw-Ups' },
+  { id: 'tag', label: 'Graffiti Tags' },
+  { id: 'semi-wildstyle', label: 'Semi-Wildstyle' },
+  { id: 'wildstyle', label: 'Wildstyle' },
   { id: 'stencil', label: 'Stencil & Urban' },
 ];
 
 export const GRAFFITI_FONT_OPTIONS: GraffitiFontOption[] = [
-  // Wildstyle & Sharp
-  { label: 'Rubik Wet Paint', value: '"Rubik Wet Paint", system-ui', style: 'Dripping Wildstyle', category: 'wildstyle' },
-  { label: 'Bungee', value: '"Bungee", sans-serif', style: 'Blocky Urban', category: 'wildstyle' },
-  { label: 'Black Ops One', value: '"Black Ops One", system-ui', style: 'Sharp Cut', category: 'wildstyle' },
-  { label: 'Syne Extra', value: '"Syne", sans-serif', style: 'Wide Angular', category: 'wildstyle', weight: 800 },
+  // Simple-Style (clean, readable foundational street fonts)
+  { label: 'Bungee', value: '"Bungee", sans-serif', style: 'Clean Block', category: 'simple' },
+  { label: 'Titan One', value: '"Titan One", sans-serif', style: 'Bold Street', category: 'simple' },
+  { label: 'Luckiest Guy', value: '"Luckiest Guy", cursive', style: 'Classic Comic', category: 'simple' },
+  { label: 'Righteous', value: '"Righteous", sans-serif', style: 'Smooth Simple', category: 'simple' },
 
-  // Bubble & Throw-Up
-  { label: 'Rubik Bubbles', value: '"Rubik Bubbles", system-ui', style: 'Classic Bubble', category: 'bubble' },
-  { label: 'Modak', value: '"Modak", system-ui', style: 'Plump Throw-Up', category: 'bubble' },
-  { label: 'Luckiest Guy', value: '"Luckiest Guy", cursive', style: 'Bold Cartoon', category: 'bubble' },
-  { label: 'Titan One', value: '"Titan One", sans-serif', style: 'Heavy Round', category: 'bubble' },
+  // Bubble Letters (rounded, plump classic bubble)
+  { label: 'Rubik Bubbles', value: '"Rubik Bubbles", system-ui', style: 'Plump Bubble', category: 'bubble' },
+  { label: 'Modak', value: '"Modak", system-ui', style: 'Heavy Bubble', category: 'bubble' },
+  { label: 'Coiny', value: '"Coiny", system-ui', style: 'Soft Bubble', category: 'bubble' },
+  { label: 'Chicle', value: '"Chicle", serif', style: 'Retro Bubble', category: 'bubble' },
 
-  // Tag & Handstyle
+  // Throw-Ups (fast, bold outline & 3D throwie styles)
+  { label: 'Londrina Solid', value: '"Londrina Solid", sans-serif', style: 'Fast Throwie', category: 'throwup', weight: 900 },
+  { label: 'Rampart One', value: '"Rampart One", sans-serif', style: '3D Throw-Up', category: 'throwup' },
+  { label: 'Bungee Shade', value: '"Bungee Shade", sans-serif', style: 'Extruded Throwie', category: 'throwup' },
+  { label: 'Rubik Puddles', value: '"Rubik Puddles", system-ui', style: 'Liquid Throw-Up', category: 'throwup' },
+
+  // Graffiti Tags (marker-style handstyles & signatures)
   { label: 'Permanent Marker', value: '"Permanent Marker", cursive', style: 'Fat Marker Tag', category: 'tag' },
   { label: 'Sedgwick Ave', value: '"Sedgwick Ave Display", cursive', style: 'Street Handstyle', category: 'tag' },
   { label: 'Rock Salt', value: '"Rock Salt", cursive', style: 'Scratchy Brush', category: 'tag' },
   { label: 'Caveat Brush', value: '"Caveat Brush", cursive', style: 'Fast Script Tag', category: 'tag' },
+  { label: 'Knewave', value: '"Knewave", system-ui', style: 'Chisel Tip Tag', category: 'tag' },
+
+  // Semi-Wildstyle (angular, slanted, dynamic)
+  { label: 'Rubik Wet Paint', value: '"Rubik Wet Paint", system-ui', style: 'Dripping Semi-Wild', category: 'semi-wildstyle' },
+  { label: 'Black Ops One', value: '"Black Ops One", system-ui', style: 'Sharp Cut', category: 'semi-wildstyle' },
+  { label: 'Syne Extra', value: '"Syne", sans-serif', style: 'Wide Angular', category: 'semi-wildstyle', weight: 800 },
+  { label: 'Faster One', value: '"Faster One", system-ui', style: 'Speed Slash', category: 'semi-wildstyle' },
+
+  // Wildstyle (complex, jagged, aggressive street-art lettering)
+  { label: 'Rubik Beastly', value: '"Rubik Beastly", system-ui', style: 'Jagged Wildstyle', category: 'wildstyle' },
+  { label: 'Rubik Burned', value: '"Rubik Burned", system-ui', style: 'Burner Wildstyle', category: 'wildstyle' },
+  { label: 'Nosifer', value: '"Nosifer", sans-serif', style: 'Heavy Drip Wild', category: 'wildstyle' },
+  { label: 'Creepster', value: '"Creepster", system-ui', style: 'Spiky Wildstyle', category: 'wildstyle' },
 
   // Stencil & Urban
   { label: 'Stardos Stencil', value: '"Stardos Stencil", system-ui', style: 'Spray Stencil', category: 'stencil', weight: 700 },
