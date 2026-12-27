@@ -10,15 +10,41 @@
   </a>
   <!-- Top utility bar -->
   <header class="flex items-center justify-between gap-4">
-    <a href="#stage" class="inline-flex items-center gap-2.5 text-canvas no-underline group">
-      <span class="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent-magenta"></span>
-      <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
-    </a>
+    <div class="flex items-center gap-6">
+      <a href="/" class="inline-flex items-center gap-2.5 text-canvas no-underline group">
+        <span class="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent-magenta"></span>
+        <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
+      </a>
+
+      <!-- Mode Switcher (LED Matrix vs Neon Sign vs Graffiti) -->
+      <nav aria-label="Tool Switcher" class="hidden sm:flex items-center gap-1 rounded-[4px] border border-muted-ink p-0.5">
+        <a
+          href="/"
+          aria-current="page"
+          class="rounded-[2px] bg-canvas text-ink px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase"
+        >
+          LED Matrix
+        </a>
+        <a
+          href="/neon"
+          class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
+        >
+          Neon Sign
+        </a>
+        <a
+          href="/graffiti"
+          class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
+        >
+          Graffiti
+        </a>
+      </nav>
+    </div>
 
     <!-- Mobile nav links -->
-    <nav aria-label="Primary" class="flex lg:hidden items-center gap-4 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
+    <nav aria-label="Primary" class="flex lg:hidden items-center gap-3 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
+      <a href="/neon" class="text-canvas underline underline-offset-4">Neon</a>
+      <a href="/graffiti" class="text-canvas underline underline-offset-4">Graffiti</a>
       <a href="#studio" class="hover:text-canvas transition-colors">Studio</a>
-      <a href="#presets" class="hover:text-canvas transition-colors">Presets</a>
       <a href="#export" class="hover:text-canvas transition-colors">Export</a>
     </nav>
 

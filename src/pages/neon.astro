@@ -1,0 +1,564 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NeonStage from '../components/NeonStage.astro';
+import NeonStudio from '../components/NeonStudio.astro';
+import NeonPresetsAndExport from '../components/NeonPresetsAndExport.astro';
+---
+
+<Layout
+  title="Neon Sign Studio — Custom Glowing Neon Sign Maker | ledbanner.com"
+  description="Design custom glowing neon signs from text, multi-line quotes, and emojis. Realistic glass & LED Neon Flex tubes, acrylic backing shapes, FloRo RGB animations, and room wall mockups."
+>
+  <main>
+    <NeonStage />
+    <NeonStudio />
+    <NeonPresetsAndExport />
+  </main>
+
+  <script>
+    import QRCode from 'qrcode';
+    import {
+      DEFAULT_NEON_CONFIG,
+      NEON_FONT_OPTIONS,
+      NEON_PRESETS,
+      decodeNeonConfigFromUrl,
+      encodeNeonConfigToUrl,
+      type NeonAlign,
+      type NeonAnimation,
+      type NeonBackdrop,
+      type NeonBackingMaterial,
+      type NeonBackingShape,
+      type NeonConfig,
+      type NeonJacket,
+      type NeonSizeTier,
+    } from '../lib/neonConfig';
+    import { NeonSignEngine } from '../lib/neonRenderer';
+
+    const STORAGE_KEY = 'ledbanner_neon_saved_v1';
+
+    const initialConfig: NeonConfig = {
+      ...DEFAULT_NEON_CONFIG,
+      ...decodeNeonConfigFromUrl(window.location.search),
+    };
+
+    const canvas = document.getElementById('neon-canvas') as HTMLCanvasElement;
+    const engine = new NeonSignEngine(canvas, initialConfig);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      engine.updateConfig({ animation: 'static' });
+    }
+    engine.start();
+
+    const ro = new ResizeObserver(() => engine.resize());
+    ro.observe(canvas);
+
+    // Controls
+    const quickText = document.getElementById('neon-quick-text') as HTMLInputElement;
+    const studioText = document.getElementById('neon-studio-text') as HTMLTextAreaElement;
+    const selectFont = document.getElementById('neon-select-font') as HTMLSelectElement;
+    const rangeFontSize = document.getElementById('neon-range-fontsize') as HTMLInputElement;
+    const valFontSize = document.getElementById('neon-val-fontsize')!;
+    const rangeTracking = document.getElementById('neon-range-tracking') as HTMLInputElement;
+    const valTracking = document.getElementById('neon-val-tracking')!;
+    const rangeLineHeight = document.getElementById('neon-range-lineheight') as HTMLInputElement;
+    const valLineHeight = document.getElementById('neon-val-lineheight')!;
+
+    const toggleDualTone = document.getElementById('neon-toggle-dualtone') as HTMLInputElement;
+    const inputColor = document.getElementById('neon-input-color') as HTMLInputElement;
+    const inputColor2 = document.getElementById('neon-input-color2') as HTMLInputElement;
+    const secondaryColorWrap = document.getElementById('neon-secondary-color-wrap')!;
+    const rangeGlow = document.getElementById('neon-range-glow') as HTMLInputElement;
+    const valGlow = document.getElementById('neon-val-glow')!;
+    const rangeCore = document.getElementById('neon-range-core') as HTMLInputElement;
+    const valCore = document.getElementById('neon-val-core')!;
+    const rangeThickness = document.getElementById('neon-range-thickness') as HTMLInputElement;
+    const valThickness = document.getElementById('neon-val-thickness')!;
+    const selectAnim = document.getElementById('neon-select-anim') as HTMLSelectElement;
+    const rangeSpeed = document.getElementById('neon-range-speed') as HTMLInputElement;
+    const valSpeed = document.getElementById('neon-val-speed')!;
+    const selectJacket = document.getElementById('neon-select-jacket') as HTMLSelectElement;
+
+    const toggleStandoffs = document.getElementById('neon-toggle-standoffs') as HTMLInputElement;
+    const toggleCord = document.getElementById('neon-toggle-cord') as HTMLInputElement;
+    const rangeRoomLight = document.getElementById('neon-range-roomlight') as HTMLInputElement;
+    const valRoomLight = document.getElementById('neon-val-roomlight')!;
+    const toggleScaleRef = document.getElementById('neon-toggle-scaleref') as HTMLInputElement;
+    const uploadWall = document.getElementById('neon-upload-wall') as HTMLInputElement;
+
+    const btnPower = document.getElementById('neon-btn-power') as HTMLButtonElement;
+    const btnBeatQuick = document.getElementById('neon-btn-beat-quick') as HTMLButtonElement;
+    const btnReset = document.getElementById('neon-btn-reset') as HTMLButtonElement;
+    const dimBadge = document.getElementById('neon-dim-badge')!;
+    const shareUrlInput = document.getElementById('neon-share-url') as HTMLInputElement;
+    const qrCanvas = document.getElementById('neon-qr-canvas') as HTMLCanvasElement;
+
+    let qrTimer: number | null = null;
+    function updateShareAndQr(cfg: NeonConfig) {
+      const shareUrl = encodeNeonConfigToUrl(cfg);
+      shareUrlInput.value = shareUrl;
+      if (qrTimer) window.clearTimeout(qrTimer);
+      qrTimer = window.setTimeout(() => {
+        QRCode.toCanvas(qrCanvas, shareUrl, {
+          width: 180,
+          margin: 2,
+          color: { dark: '#000000', light: '#FFFFFF' },
+        }).catch(() => {});
+      }, 150);
+    }
+
+    function toggleActiveBtn(selector: string, dataAttr: string, currentVal: string) {
+      document.querySelectorAll<HTMLButtonElement>(selector).forEach((btn) => {
+        const active = btn.dataset[dataAttr] === currentVal;
+        btn.classList.toggle('bg-ink', active);
+        btn.classList.toggle('text-canvas', active);
+        btn.classList.toggle('border-ink', active);
+      });
+    }
+
+    function syncUiFromConfig(cfg: NeonConfig) {
+      quickText.value = cfg.text.replace(/\n/g, ' / ');
+      studioText.value = cfg.text;
+      selectFont.value = cfg.font;
+      rangeFontSize.value = String(cfg.fontSize);
+      valFontSize.textContent = `${cfg.fontSize}%`;
+      rangeTracking.value = String(cfg.letterSpacing);
+      valTracking.textContent = `${cfg.letterSpacing}px`;
+      rangeLineHeight.value = String(Math.round(cfg.lineHeight * 100));
+      valLineHeight.textContent = cfg.lineHeight.toFixed(2);
+
+      toggleDualTone.checked = cfg.dualTone;
+      inputColor.value = cfg.color;
+      inputColor2.value = cfg.secondaryColor;
+      secondaryColorWrap.classList.toggle('opacity-40', !cfg.dualTone);
+
+      rangeGlow.value = String(cfg.glow);
+      valGlow.textContent = `${cfg.glow}%`;
+      rangeCore.value = String(cfg.coreIntensity);
+      valCore.textContent = `${cfg.coreIntensity}%`;
+      rangeThickness.value = String(cfg.tubeThickness);
+      valThickness.textContent = `${cfg.tubeThickness}px`;
+      selectAnim.value = cfg.animation;
+      rangeSpeed.value = String(cfg.animSpeed);
+      valSpeed.textContent = String(cfg.animSpeed);
+      selectJacket.value = cfg.jacket;
+
+      toggleStandoffs.checked = cfg.showStandoffs;
+      toggleCord.checked = cfg.showCord;
+      rangeRoomLight.value = String(cfg.roomBrightness);
+      valRoomLight.textContent = `${cfg.roomBrightness}%`;
+      toggleScaleRef.checked = cfg.showScaleRef;
+
+      btnPower.textContent = cfg.powerOn ? 'Power: On' : 'Power: Off';
+      btnPower.setAttribute('aria-pressed', String(cfg.powerOn));
+
+      toggleActiveBtn('[data-neon-align]', 'neonAlign', cfg.align);
+      toggleActiveBtn('[data-neon-font]', 'neonFont', cfg.font);
+      toggleActiveBtn('[data-neon-backing]', 'neonBacking', cfg.backingShape);
+      toggleActiveBtn('[data-neon-material]', 'neonMaterial', cfg.backingMaterial);
+      toggleActiveBtn('[data-neon-backdrop]', 'neonBackdrop', cfg.backdrop);
+      toggleActiveBtn('[data-neon-size]', 'neonSize', cfg.sizeTier);
+
+      const dims = engine.getComputedDimensions();
+      dimBadge.textContent = `${dims.widthIn}" × ${dims.heightIn}" (${dims.widthCm} × ${dims.heightCm} cm)`;
+
+      updateShareAndQr(cfg);
+    }
+
+    function applyPartial(patch: Partial<NeonConfig>) {
+      engine.updateConfig(patch);
+      syncUiFromConfig(engine.getConfig());
+    }
+
+    // Wait for Google Fonts to load before initial sync & render
+    document.fonts?.ready.then(() => {
+      engine.render(false);
+      syncUiFromConfig(engine.getConfig());
+    });
+    syncUiFromConfig(initialConfig);
+
+    // Text & Symbol listeners
+    quickText.addEventListener('input', () => {
+      const normalized = quickText.value.replace(/\s*\/\s*/g, '\n');
+      applyPartial({ text: normalized });
+    });
+    studioText.addEventListener('input', () => {
+      applyPartial({ text: studioText.value });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-symbol]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sym = btn.dataset.neonSymbol || '';
+        applyPartial({ text: engine.getConfig().text + sym });
+      });
+    });
+
+    function applyFont(fontValue: string) {
+      applyPartial({ font: fontValue });
+      const meta = NEON_FONT_OPTIONS.find((f) => f.value === fontValue);
+      const weight = meta?.weight ?? 400;
+      document.fonts?.load(`${weight} 48px ${fontValue}`).then(() => {
+        engine.render(false);
+        syncUiFromConfig(engine.getConfig());
+      }).catch(() => {});
+    }
+
+    selectFont.addEventListener('change', () => applyFont(selectFont.value));
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.neonFont) applyFont(btn.dataset.neonFont);
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-font-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.neonFontCat || 'all';
+        toggleActiveBtn('[data-neon-font-cat]', 'neonFontCat', cat);
+        document.querySelectorAll<HTMLButtonElement>('[data-neon-font]').forEach((card) => {
+          const matches = cat === 'all' || card.dataset.fontCat === cat;
+          card.classList.toggle('hidden', !matches);
+        });
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-align]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ align: (btn.dataset.neonAlign as NeonAlign) || 'center' })
+      );
+    });
+    rangeFontSize.addEventListener('input', () => applyPartial({ fontSize: Number(rangeFontSize.value) }));
+    rangeTracking.addEventListener('input', () => applyPartial({ letterSpacing: Number(rangeTracking.value) }));
+    rangeLineHeight.addEventListener('input', () =>
+      applyPartial({ lineHeight: Number(rangeLineHeight.value) / 100 })
+    );
+
+    // Colors & Optics
+    toggleDualTone.addEventListener('change', () => applyPartial({ dualTone: toggleDualTone.checked }));
+    inputColor.addEventListener('input', () => applyPartial({ color: inputColor.value }));
+    inputColor2.addEventListener('input', () => applyPartial({ secondaryColor: inputColor2.value }));
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-color]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ color: btn.dataset.neonColor || '#FF2E93' })
+      );
+    });
+
+    rangeGlow.addEventListener('input', () => applyPartial({ glow: Number(rangeGlow.value) }));
+    rangeCore.addEventListener('input', () => applyPartial({ coreIntensity: Number(rangeCore.value) }));
+    rangeThickness.addEventListener('input', () => applyPartial({ tubeThickness: Number(rangeThickness.value) }));
+    selectAnim.addEventListener('change', () =>
+      applyPartial({ animation: selectAnim.value as NeonAnimation })
+    );
+    rangeSpeed.addEventListener('input', () => applyPartial({ animSpeed: Number(rangeSpeed.value) }));
+    selectJacket.addEventListener('change', () =>
+      applyPartial({ jacket: selectJacket.value as NeonJacket })
+    );
+
+    // Backing & Hardware
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-backing]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ backingShape: (btn.dataset.neonBacking as NeonBackingShape) || 'contour' })
+      );
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-material]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ backingMaterial: (btn.dataset.neonMaterial as NeonBackingMaterial) || 'clear' })
+      );
+    });
+    toggleStandoffs.addEventListener('change', () => applyPartial({ showStandoffs: toggleStandoffs.checked }));
+    toggleCord.addEventListener('change', () => applyPartial({ showCord: toggleCord.checked }));
+
+    // Scene & Scale
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-backdrop]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ backdrop: (btn.dataset.neonBackdrop as NeonBackdrop) || 'brick' })
+      );
+    });
+    uploadWall.addEventListener('change', () => {
+      const file = uploadWall.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          engine.setCustomBgImage(img);
+          syncUiFromConfig(engine.getConfig());
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    rangeRoomLight.addEventListener('input', () =>
+      applyPartial({ roomBrightness: Number(rangeRoomLight.value) })
+    );
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-size]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyPartial({ sizeTier: (btn.dataset.neonSize as NeonSizeTier) || 'M' })
+      );
+    });
+    toggleScaleRef.addEventListener('change', () =>
+      applyPartial({ showScaleRef: toggleScaleRef.checked })
+    );
+
+    // Power Toggle
+    function togglePower() {
+      applyPartial({ powerOn: !engine.getConfig().powerOn });
+    }
+    btnPower.addEventListener('click', togglePower);
+    canvas.addEventListener('click', togglePower);
+
+    // Reset
+    btnReset.addEventListener('click', () => applyPartial({ ...DEFAULT_NEON_CONFIG }));
+
+    // Presets
+    document.querySelectorAll<HTMLButtonElement>('[data-neon-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = NEON_PRESETS.find((p) => p.id === btn.dataset.neonPreset);
+        if (found) {
+          applyPartial({ ...DEFAULT_NEON_CONFIG, ...found.config });
+          document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Local Saved Signs
+    const savedWrap = document.getElementById('neon-saved-wrap')!;
+    const savedList = document.getElementById('neon-saved-list')!;
+    const btnSaveLocal = document.getElementById('neon-btn-save-local') as HTMLButtonElement;
+
+    function renderSavedSigns() {
+      let items: NeonConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      if (!items.length) {
+        savedWrap.classList.add('hidden');
+        return;
+      }
+      savedWrap.classList.remove('hidden');
+      savedList.innerHTML = '';
+      items.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center rounded-[4px] border border-border bg-neutral-50 overflow-hidden';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-ink hover:bg-neutral-200 cursor-pointer max-w-[220px] truncate';
+        loadBtn.textContent = (item.text || 'Untitled').replace(/\n/g, ' / ');
+        loadBtn.addEventListener('click', () => applyPartial(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2 py-1.5 text-xs text-muted-ink hover:text-ink border-l border-border/50 cursor-pointer';
+        delBtn.textContent = '×';
+        delBtn.title = 'Delete saved neon sign';
+        delBtn.addEventListener('click', () => {
+          items.splice(idx, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          renderSavedSigns();
+        });
+
+        chip.append(loadBtn, delBtn);
+        savedList.appendChild(chip);
+      });
+    }
+
+    btnSaveLocal.addEventListener('click', () => {
+      let items: NeonConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      items.unshift(engine.getConfig());
+      items = items.slice(0, 8);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderSavedSigns();
+    });
+    renderSavedSigns();
+
+    // Fullscreen + Wake Lock
+    const stageWrapper = document.getElementById('neon-stage-wrapper')!;
+    const fullscreenHud = document.getElementById('neon-fullscreen-hud')!;
+    const btnFullscreenTop = document.getElementById('neon-btn-fullscreen')!;
+    const btnExitFullscreen = document.getElementById('neon-btn-exit-fullscreen')!;
+    const wakelockBadge = document.getElementById('neon-wakelock-badge')!;
+    let wakeLock: WakeLockSentinel | null = null;
+    let hudTimer: number | null = null;
+
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakelockBadge.textContent = 'Screen Awake';
+        } catch {
+          wakelockBadge.textContent = 'Fullscreen Active';
+        }
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    function showHudTemporarily() {
+      fullscreenHud.style.opacity = '1';
+      if (hudTimer) window.clearTimeout(hudTimer);
+      hudTimer = window.setTimeout(() => {
+        if (document.fullscreenElement) {
+          fullscreenHud.style.opacity = '0';
+        }
+      }, 2400);
+    }
+
+    async function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        await stageWrapper.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    }
+
+    btnFullscreenTop.addEventListener('click', toggleFullscreen);
+    btnExitFullscreen.addEventListener('click', () => document.exitFullscreen());
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      if (isFs) {
+        canvas.style.height = '100vh';
+        fullscreenHud.classList.remove('hidden');
+        fullscreenHud.classList.add('flex');
+        requestWakeLock();
+        showHudTemporarily();
+      } else {
+        canvas.style.height = '';
+        fullscreenHud.classList.add('hidden');
+        fullscreenHud.classList.remove('flex');
+        releaseWakeLock();
+      }
+      engine.resize();
+    });
+
+    stageWrapper.addEventListener('mousemove', () => {
+      if (document.fullscreenElement) showHudTemporarily();
+    });
+
+    // Audio-Reactive Beat Sync
+    let audioCtx: AudioContext | null = null;
+    let micStream: MediaStream | null = null;
+    let analyser: AnalyserNode | null = null;
+    let beatRaf: number | null = null;
+
+    async function toggleBeatSync() {
+      const active = !engine.getConfig().beatSync;
+      if (active) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new AudioContext();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+
+          const tickBeat = () => {
+            if (!analyser) return;
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < 8; i++) sum += data[i];
+            const level = Math.min(1, sum / (8 * 210));
+            engine.setBeatLevel(level);
+            beatRaf = requestAnimationFrame(tickBeat);
+          };
+          beatRaf = requestAnimationFrame(tickBeat);
+          applyPartial({ beatSync: true });
+          btnBeatQuick.textContent = 'Beat Sync: On';
+          btnBeatQuick.setAttribute('aria-pressed', 'true');
+        } catch {
+          alert('Microphone permission is required for Audio-Reactive Beat Sync.');
+        }
+      } else {
+        if (beatRaf) cancelAnimationFrame(beatRaf);
+        micStream?.getTracks().forEach((t) => t.stop());
+        audioCtx?.close().catch(() => {});
+        analyser = null;
+        engine.setBeatLevel(0);
+        applyPartial({ beatSync: false });
+        btnBeatQuick.textContent = 'Beat Sync: Off';
+        btnBeatQuick.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    btnBeatQuick.addEventListener('click', toggleBeatSync);
+
+    // Exports
+    document.getElementById('neon-btn-export-transparent')?.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `neon-cutout-${Date.now()}.png`;
+      link.href = engine.exportTransparentPng();
+      link.click();
+    });
+
+    document.getElementById('neon-btn-export-scene')?.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `neon-scene-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    const btnExportWebm = document.getElementById('neon-btn-export-webm') as HTMLButtonElement;
+    btnExportWebm?.addEventListener('click', () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        alert('WebM recording is not supported in this browser.');
+        return;
+      }
+      const stream = canvas.captureStream(60);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `neon-loop-${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        btnExportWebm.textContent = 'Record 4s WebM';
+        btnExportWebm.disabled = false;
+      };
+      btnExportWebm.textContent = 'Recording (4s)…';
+      btnExportWebm.disabled = true;
+      recorder.start();
+      window.setTimeout(() => recorder.stop(), 4000);
+    });
+
+    // Copy Share URL
+    const btnCopyUrl = document.getElementById('neon-btn-copy-url') as HTMLButtonElement;
+    btnCopyUrl?.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(shareUrlInput.value);
+      btnCopyUrl.textContent = 'Copied!';
+      window.setTimeout(() => {
+        btnCopyUrl.textContent = 'Copy Share Link';
+      }, 1500);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      } else if (e.key === 'p' || e.key === 'P') {
+        togglePower();
+      } else if (e.key === 'b' || e.key === 'B') {
+        toggleBeatSync();
+      }
+    });
+  </script>
+</Layout>
