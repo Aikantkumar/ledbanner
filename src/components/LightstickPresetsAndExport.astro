@@ -1,0 +1,138 @@
+---
+import { LIGHTSTICK_PRESETS } from '../lib/lightstickConfig';
+---
+
+<!-- Section 02: Concert Presets -->
+<section id="presets" class="bg-canvas text-ink px-6 py-16 md:px-12 border-t border-border/50">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-action mb-2">
+          02 / Concert Ocean Presets
+        </p>
+        <h2 class="text-[2.25rem] md:text-[3rem] font-bold leading-[0.95] tracking-[-0.03em]">
+          One-Click Lightstick Setups
+        </h2>
+      </div>
+      <button
+        id="ls-btn-save-local"
+        type="button"
+        class="self-start md:self-auto rounded-[4px] bg-ink text-canvas px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-muted-ink transition-colors cursor-pointer"
+      >
+        + Save Current Lightstick
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {LIGHTSTICK_PRESETS.map((preset) => (
+        <button
+          type="button"
+          data-ls-preset={preset.id}
+          class="text-left rounded-[4px] border border-border bg-canvas p-5 hover:border-ink transition-colors cursor-pointer flex flex-col justify-between gap-4"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-block rounded-[4px] bg-ink text-canvas px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.08em] uppercase">
+                {preset.tag}
+              </span>
+              <span
+                class="w-3 h-3 rounded-[2px] border border-border"
+                style={`background-color: ${preset.config.color || '#CB009E'};`}
+              ></span>
+            </div>
+            <h3 class="text-lg font-bold tracking-tight text-ink mb-1">{preset.name}</h3>
+            <p class="text-sm text-muted-ink leading-relaxed">{preset.description}</p>
+          </div>
+          <p class="font-mono text-xs text-ink truncate border-t border-border/40 pt-3">
+            {preset.config.bannerText}
+          </p>
+        </button>
+      ))}
+    </div>
+
+    <!-- Saved Lightsticks (localStorage) -->
+    <div id="ls-saved-wrap" class="hidden mt-8 pt-6 border-t border-border/40">
+      <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-3">
+        Your Saved Lightsticks (Local Browser Storage)
+      </h3>
+      <div id="ls-saved-list" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 03: Export & QR Instant Share -->
+<section id="export" class="bg-canvas text-ink px-6 py-16 md:px-12 border-t border-border/50">
+  <div class="max-w-6xl mx-auto">
+    <div class="mb-10">
+      <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-action mb-2">
+        03 / Export &amp; Share
+      </p>
+      <h2 class="text-[2.25rem] md:text-[3rem] font-bold leading-[0.95] tracking-[-0.03em]">
+        Download Snapshots, Loops, or Sync QR
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
+      <div class="rounded-[4px] border border-border bg-canvas p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-[4px] border border-border/70 p-4 flex flex-col justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs text-muted-ink uppercase">Still Snapshot</span>
+            <h3 class="text-lg font-bold mt-1">Lightstick PNG</h3>
+            <p class="text-sm text-muted-ink mt-1">
+              Captures your glowing lightstick, emblem, and concert slogan banner as a crisp PNG.
+            </p>
+          </div>
+          <button
+            id="ls-btn-export-png"
+            type="button"
+            class="rounded-[4px] bg-ink text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-muted-ink transition-colors cursor-pointer"
+          >
+            Download PNG
+          </button>
+        </div>
+
+        <div class="rounded-[4px] border border-border/70 p-4 flex flex-col justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs text-muted-ink uppercase">60FPS Concert Loop</span>
+            <h3 class="text-lg font-bold mt-1">Record WebM</h3>
+            <p class="text-sm text-muted-ink mt-1">
+              Records a 4-second blinking and waving video loop ready for Reels, TikTok, or stories.
+            </p>
+          </div>
+          <button
+            id="ls-btn-export-webm"
+            type="button"
+            class="rounded-[4px] border border-ink bg-canvas text-ink px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-100 transition-colors cursor-pointer"
+          >
+            Record 4s WebM
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Code Instant Share Card -->
+      <div class="rounded-[4px] border border-border bg-canvas p-6 flex flex-col items-center text-center gap-4">
+        <div class="w-full flex items-center justify-between border-b border-border/40 pb-2">
+          <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-ink">Sync With Friends</span>
+          <span class="font-mono text-[0.7rem] text-muted-ink">URL Synced</span>
+        </div>
+        <canvas id="ls-qr-canvas" width="180" height="180" class="rounded-[4px] border border-border/50"></canvas>
+        <div class="w-full flex items-center gap-2">
+          <input
+            id="ls-share-url"
+            type="text"
+            readonly
+            aria-label="Shareable lightstick URL"
+            class="flex-1 min-w-0 rounded-[4px] border border-border bg-neutral-50 px-2.5 py-1.5 font-mono text-xs text-muted-ink"
+          />
+          <button
+            id="ls-btn-copy-url"
+            type="button"
+            class="rounded-[4px] bg-ink text-canvas px-3 py-1.5 text-[0.7rem] font-bold tracking-[0.08em] uppercase hover:bg-muted-ink cursor-pointer shrink-0"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

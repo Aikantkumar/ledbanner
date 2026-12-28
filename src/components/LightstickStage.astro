@@ -1,0 +1,180 @@
+---
+---
+
+<section id="stage" class="bg-surface-dark text-canvas min-h-[88vh] flex flex-col justify-between px-6 py-8 md:px-12 md:py-10">
+  <a
+    href="#studio"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 rounded-[4px] bg-canvas text-ink px-3 py-2 text-xs font-bold uppercase tracking-[0.08em]"
+  >
+    Skip to Lightstick Studio
+  </a>
+
+  <!-- Top utility bar -->
+  <header class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6">
+      <a href="/" class="inline-flex items-center gap-2.5 text-canvas no-underline group">
+        <span class="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent-magenta"></span>
+        <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
+      </a>
+
+      <!-- Mode Switcher -->
+      <nav aria-label="Tool Switcher" class="hidden sm:flex items-center gap-1 rounded-[4px] border border-muted-ink p-0.5">
+        <a
+          href="/"
+          class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
+        >
+          LED Matrix
+        </a>
+        <a
+          href="/neon"
+          class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
+        >
+          Neon Sign
+        </a>
+        <a
+          href="/graffiti"
+          class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
+        >
+          Graffiti
+        </a>
+        <a
+          href="/lightstick"
+          aria-current="page"
+          class="rounded-[2px] bg-canvas text-ink px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase"
+        >
+          Lightstick
+        </a>
+      </nav>
+    </div>
+
+    <!-- Mobile nav links -->
+    <nav aria-label="Primary" class="flex lg:hidden items-center gap-3 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
+      <a href="/" class="text-canvas underline underline-offset-4">Matrix</a>
+      <a href="/neon" class="text-canvas underline underline-offset-4">Neon</a>
+      <a href="/graffiti" class="text-canvas underline underline-offset-4">Graffiti</a>
+      <a href="#studio" class="hover:text-canvas transition-colors">Studio</a>
+    </nav>
+
+    <button
+      id="ls-btn-fullscreen"
+      type="button"
+      class="rounded-[4px] bg-canvas text-ink px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors cursor-pointer"
+    >
+      Concert Fullscreen
+    </button>
+  </header>
+
+  <!-- Asymmetric Hero Frame: Left Navigation Rail + Central Stage -->
+  <div class="grid grid-cols-1 lg:grid-cols-[160px_1fr] gap-10 lg:gap-12 items-start my-auto py-10 md:py-14">
+    <!-- Left Navigation Rail -->
+    <aside class="hidden lg:flex flex-col gap-4 pt-2" aria-label="Section navigation">
+      <a href="#stage" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-canvas">
+        <span class="w-1.5 h-1.5 rounded-[1px] bg-action"></span>
+        Stage
+      </a>
+      <a href="#studio" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
+        <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
+        Lightstick Studio
+      </a>
+      <a href="#presets" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
+        <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
+        Concert Presets
+      </a>
+      <a href="#export" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
+        <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
+        Export &amp; QR
+      </a>
+    </aside>
+
+    <!-- Main Stage Column -->
+    <div class="max-w-5xl w-full">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
+          Digital Concert Lightstick &amp; BPM Sync Banner
+        </p>
+        <span id="ls-status-badge" class="font-mono text-xs text-border border border-muted-ink rounded-[4px] px-2.5 py-0.5 tabular-nums">
+          BREATHE · 118 BPM
+        </span>
+      </div>
+
+      <h1 class="text-[2.75rem] sm:text-[3.75rem] md:text-[4.5rem] font-bold leading-[0.92] tracking-[-0.04em] text-canvas mb-8 max-w-3xl text-balance">
+        Wave a glowing lightstick synced to the beat.
+      </h1>
+
+      <!-- Live Lightstick Canvas Stage -->
+      <div
+        id="ls-stage-wrapper"
+        class="relative w-full rounded-[4px] border border-muted-ink bg-surface-dark overflow-hidden"
+      >
+        <canvas
+          id="ls-canvas"
+          tabindex="0"
+          role="button"
+          class="block w-full h-[290px] sm:h-[360px] md:h-[420px] cursor-pointer"
+          aria-label="Live Digital Lightstick — click to trigger flash burst or move pointer to wave"
+        ></canvas>
+
+        <!-- Fullscreen HUD Overlay -->
+        <div
+          id="ls-fullscreen-hud"
+          class="hidden fixed inset-x-0 bottom-6 z-50 justify-center items-center gap-3 pointer-events-none transition-opacity duration-300"
+        >
+          <div class="pointer-events-auto flex items-center gap-2 rounded-[4px] border border-muted-ink bg-surface-dark/90 px-3 py-2 backdrop-blur-xs">
+            <span id="ls-wakelock-badge" class="font-mono text-[0.7rem] text-border uppercase px-2">
+              Screen Awake
+            </span>
+            <button
+              id="ls-btn-exit-fullscreen"
+              type="button"
+              class="rounded-[4px] bg-canvas text-ink px-3 py-1.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase cursor-pointer hover:bg-neutral-200"
+            >
+              Exit Fullscreen (Esc)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stage Action Bar -->
+      <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="flex-1 flex items-center rounded-[4px] border border-muted-ink bg-surface-dark px-3 py-2 focus-within:border-canvas focus-within:ring-2 focus-within:ring-action">
+          <span class="font-mono text-xs text-border mr-2 select-none" aria-hidden="true">&gt;</span>
+          <input
+            id="ls-quick-text"
+            name="quickLightstickText"
+            type="text"
+            autocomplete="off"
+            value="ENCORE TONIGHT ★"
+            placeholder="Type concert slogan or fan chant…"
+            aria-label="Concert banner slogan"
+            class="w-full bg-transparent text-canvas font-mono text-sm focus:outline-none placeholder:text-border"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            id="ls-btn-power"
+            type="button"
+            aria-pressed="true"
+            class="rounded-[4px] border border-muted-ink bg-surface-dark text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+          >
+            Light: On
+          </button>
+          <button
+            id="ls-btn-beat-quick"
+            type="button"
+            aria-pressed="false"
+            class="rounded-[4px] border border-muted-ink bg-surface-dark text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+          >
+            Mic Sync: Off
+          </button>
+          <a
+            href="#studio"
+            class="rounded-[4px] bg-canvas text-ink px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors no-underline text-center"
+          >
+            Customize
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

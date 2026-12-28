@@ -1,0 +1,416 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LightstickStage from '../components/LightstickStage.astro';
+import LightstickStudio from '../components/LightstickStudio.astro';
+import LightstickPresetsAndExport from '../components/LightstickPresetsAndExport.astro';
+---
+
+<Layout
+  title="Digital Concert Lightstick & Glow Banner — Blinking Modes & BPM Sync | ledbanner.com"
+  description="Turn your screen into a glowing concert lightstick with 8 blinking modes, custom shapes, core emblems, tap-tempo BPM, mic beat sync, fullscreen wake lock, and WebM export."
+>
+  <main>
+    <LightstickStage />
+    <LightstickStudio />
+    <LightstickPresetsAndExport />
+  </main>
+
+  <script>
+    import QRCode from 'qrcode';
+    import {
+      DEFAULT_LIGHTSTICK_CONFIG,
+      LIGHTSTICK_PALETTES,
+      LIGHTSTICK_PRESETS,
+      decodeLightstickConfigFromUrl,
+      encodeLightstickConfigToUrl,
+      type LightstickBlinkMode,
+      type LightstickConfig,
+      type LightstickHandleStyle,
+      type LightstickShape,
+    } from '../lib/lightstickConfig';
+    import { LightstickEngine } from '../lib/lightstickRenderer';
+
+    const STORAGE_KEY = 'ledbanner_lightstick_saved_v1';
+
+    const initialConfig: LightstickConfig = {
+      ...DEFAULT_LIGHTSTICK_CONFIG,
+      ...decodeLightstickConfigFromUrl(window.location.search),
+    };
+
+    const canvas = document.getElementById('ls-canvas') as HTMLCanvasElement;
+    const engine = new LightstickEngine(canvas, initialConfig);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      engine.updateConfig({ blinkMode: 'solid', waveMotion: false, showParticles: false });
+    }
+    engine.start();
+
+    const ro = new ResizeObserver(() => engine.resize());
+    ro.observe(canvas);
+
+    // Pointer wave & tap-to-flash on canvas
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const normX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      engine.setManualTilt(normX);
+    });
+    canvas.addEventListener('pointerleave', () => engine.setManualTilt(0));
+    canvas.addEventListener('click', () => engine.triggerFlash());
+
+    // Elements
+    const quickText = document.getElementById('ls-quick-text') as HTMLInputElement;
+    const studioText = document.getElementById('ls-studio-text') as HTMLInputElement;
+    const statusBadge = document.getElementById('ls-status-badge')!;
+    const btnPower = document.getElementById('ls-btn-power') as HTMLButtonElement;
+    const btnBeatQuick = document.getElementById('ls-btn-beat-quick') as HTMLButtonElement;
+    const btnBeatStudio = document.getElementById('ls-btn-beat-studio') as HTMLButtonElement;
+
+    const rangeBpm = document.getElementById('ls-range-bpm') as HTMLInputElement;
+    const valBpm = document.getElementById('ls-val-bpm')!;
+    const toggleWave = document.getElementById('ls-toggle-wave') as HTMLInputElement;
+    const toggleParticles = document.getElementById('ls-toggle-particles') as HTMLInputElement;
+    const toggleDualtone = document.getElementById('ls-toggle-dualtone') as HTMLInputElement;
+    const colorPrimary = document.getElementById('ls-color-primary') as HTMLInputElement;
+    const colorSecondary = document.getElementById('ls-color-secondary') as HTMLInputElement;
+    const rangeGlow = document.getElementById('ls-range-glow') as HTMLInputElement;
+    const valGlow = document.getElementById('ls-val-glow')!;
+    const inputEmblem = document.getElementById('ls-input-emblem') as HTMLInputElement;
+    const toggleBanner = document.getElementById('ls-toggle-banner') as HTMLInputElement;
+
+    const shareUrlInput = document.getElementById('ls-share-url') as HTMLInputElement;
+    const qrCanvas = document.getElementById('ls-qr-canvas') as HTMLCanvasElement;
+
+    function toggleBtnState(el: HTMLElement, active: boolean) {
+      el.classList.toggle('bg-ink', active);
+      el.classList.toggle('text-canvas', active);
+      el.classList.toggle('border-ink', active);
+    }
+
+    let qrTimer: number | null = null;
+    function updateShareAndQr(cfg: LightstickConfig) {
+      const shareUrl = encodeLightstickConfigToUrl(cfg);
+      shareUrlInput.value = shareUrl;
+      if (qrTimer) window.clearTimeout(qrTimer);
+      qrTimer = window.setTimeout(() => {
+        QRCode.toCanvas(qrCanvas, shareUrl, {
+          width: 180,
+          margin: 2,
+          color: { dark: '#000000', light: '#FFFFFF' },
+        }).catch(() => {});
+      }, 150);
+    }
+
+    function syncUiFromConfig(cfg: LightstickConfig) {
+      quickText.value = cfg.bannerText;
+      studioText.value = cfg.bannerText;
+      statusBadge.textContent = `${cfg.powerOn ? cfg.blinkMode.toUpperCase() : 'OFF'} · ${cfg.bpm} BPM`;
+
+      btnPower.textContent = cfg.powerOn ? 'Light: On' : 'Light: Off';
+      btnPower.setAttribute('aria-pressed', String(cfg.powerOn));
+
+      rangeBpm.value = String(cfg.bpm);
+      valBpm.textContent = `${cfg.bpm} BPM`;
+      toggleWave.checked = cfg.waveMotion;
+      toggleParticles.checked = cfg.showParticles;
+      toggleDualtone.checked = cfg.dualTone;
+      colorPrimary.value = cfg.color;
+      colorSecondary.value = cfg.secondaryColor;
+      rangeGlow.value = String(cfg.glowIntensity);
+      valGlow.textContent = `${cfg.glowIntensity}%`;
+      inputEmblem.value = cfg.emblem;
+      toggleBanner.checked = cfg.showBannerText;
+
+      document.querySelectorAll<HTMLButtonElement>('[data-ls-blink]').forEach((b) =>
+        toggleBtnState(b, b.dataset.lsBlink === cfg.blinkMode)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-ls-shape]').forEach((b) =>
+        toggleBtnState(b, b.dataset.lsShape === cfg.shape)
+      );
+      document.querySelectorAll<HTMLButtonElement>('[data-ls-handle]').forEach((b) =>
+        toggleBtnState(b, b.dataset.lsHandle === cfg.handleStyle)
+      );
+
+      updateShareAndQr(cfg);
+    }
+
+    function applyPartial(patch: Partial<LightstickConfig>) {
+      engine.updateConfig(patch);
+      syncUiFromConfig(engine.getConfig());
+    }
+
+    syncUiFromConfig(initialConfig);
+
+    // Text & Emblem
+    quickText.addEventListener('input', () => applyPartial({ bannerText: quickText.value }));
+    studioText.addEventListener('input', () => applyPartial({ bannerText: studioText.value }));
+    inputEmblem.addEventListener('input', () => applyPartial({ emblem: inputEmblem.value }));
+    toggleBanner.addEventListener('change', () => applyPartial({ showBannerText: toggleBanner.checked }));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-emblem]').forEach((btn) =>
+      btn.addEventListener('click', () => applyPartial({ emblem: btn.dataset.lsEmblem || '' }))
+    );
+
+    // Power
+    btnPower.addEventListener('click', () => applyPartial({ powerOn: !engine.getConfig().powerOn }));
+
+    // Blinking modes & Tap Tempo
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-blink]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ blinkMode: (btn.dataset.lsBlink as LightstickBlinkMode) || 'breathe' })
+      )
+    );
+    rangeBpm.addEventListener('input', () => applyPartial({ bpm: Number(rangeBpm.value) }));
+
+    let lastTap = 0;
+    document.getElementById('ls-btn-tap-bpm')?.addEventListener('click', () => {
+      const now = performance.now();
+      engine.triggerFlash();
+      if (lastTap > 0 && now - lastTap < 2000) {
+        const bpm = Math.max(30, Math.min(220, Math.round(60000 / (now - lastTap))));
+        applyPartial({ bpm });
+      }
+      lastTap = now;
+    });
+
+    toggleWave.addEventListener('change', () => applyPartial({ waveMotion: toggleWave.checked }));
+    toggleParticles.addEventListener('change', () => applyPartial({ showParticles: toggleParticles.checked }));
+
+    // Colors & Palettes
+    toggleDualtone.addEventListener('change', () => applyPartial({ dualTone: toggleDualtone.checked }));
+    colorPrimary.addEventListener('input', () => applyPartial({ color: colorPrimary.value }));
+    colorSecondary.addEventListener('input', () => applyPartial({ secondaryColor: colorSecondary.value }));
+    rangeGlow.addEventListener('input', () => applyPartial({ glowIntensity: Number(rangeGlow.value) }));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-palette]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const pal = LIGHTSTICK_PALETTES.find((p) => p.name === btn.dataset.lsPalette);
+        if (pal) {
+          applyPartial({ color: pal.color, secondaryColor: pal.secondary, dualTone: true });
+        }
+      })
+    );
+
+    // Shape & Handle
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-shape]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ shape: (btn.dataset.lsShape as LightstickShape) || 'orb' })
+      )
+    );
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-handle]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        applyPartial({ handleStyle: (btn.dataset.lsHandle as LightstickHandleStyle) || 'black' })
+      )
+    );
+
+    // Reset
+    document.getElementById('ls-btn-reset')?.addEventListener('click', () =>
+      applyPartial({ ...DEFAULT_LIGHTSTICK_CONFIG })
+    );
+
+    // Presets
+    document.querySelectorAll<HTMLButtonElement>('[data-ls-preset]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const found = LIGHTSTICK_PRESETS.find((p) => p.id === btn.dataset.lsPreset);
+        if (found) {
+          applyPartial({ ...DEFAULT_LIGHTSTICK_CONFIG, ...found.config });
+          document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      })
+    );
+
+    // Saved Lightsticks
+    const savedWrap = document.getElementById('ls-saved-wrap')!;
+    const savedList = document.getElementById('ls-saved-list')!;
+    function renderSaved() {
+      let items: LightstickConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      if (!items.length) {
+        savedWrap.classList.add('hidden');
+        return;
+      }
+      savedWrap.classList.remove('hidden');
+      savedList.innerHTML = '';
+      items.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center rounded-[4px] border border-border bg-neutral-50 overflow-hidden';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-ink hover:bg-neutral-200 cursor-pointer max-w-[220px] truncate';
+        loadBtn.textContent = item.bannerText || `${item.shape} (${item.blinkMode})`;
+        loadBtn.addEventListener('click', () => applyPartial(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2 py-1.5 text-xs text-muted-ink hover:text-ink border-l border-border/50 cursor-pointer';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', 'Delete saved lightstick');
+        delBtn.addEventListener('click', () => {
+          items.splice(idx, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          renderSaved();
+        });
+
+        chip.append(loadBtn, delBtn);
+        savedList.appendChild(chip);
+      });
+    }
+
+    document.getElementById('ls-btn-save-local')?.addEventListener('click', () => {
+      let items: LightstickConfig[] = [];
+      try {
+        items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        items = [];
+      }
+      items.unshift(engine.getConfig());
+      items = items.slice(0, 8);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderSaved();
+    });
+    renderSaved();
+
+    // Fullscreen + Wake Lock
+    const stageWrapper = document.getElementById('ls-stage-wrapper')!;
+    const fullscreenHud = document.getElementById('ls-fullscreen-hud')!;
+    const wakelockBadge = document.getElementById('ls-wakelock-badge')!;
+    let wakeLock: WakeLockSentinel | null = null;
+
+    document.getElementById('ls-btn-fullscreen')?.addEventListener('click', async () => {
+      if (!document.fullscreenElement) await stageWrapper.requestFullscreen();
+      else await document.exitFullscreen();
+    });
+    document.getElementById('ls-btn-exit-fullscreen')?.addEventListener('click', () =>
+      document.exitFullscreen()
+    );
+
+    document.addEventListener('fullscreenchange', async () => {
+      const isFs = Boolean(document.fullscreenElement);
+      if (isFs) {
+        canvas.style.height = '100vh';
+        fullscreenHud.classList.remove('hidden');
+        fullscreenHud.classList.add('flex');
+        if ('wakeLock' in navigator) {
+          try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakelockBadge.textContent = 'Screen Awake';
+          } catch {
+            wakelockBadge.textContent = 'Fullscreen Active';
+          }
+        }
+      } else {
+        canvas.style.height = '';
+        fullscreenHud.classList.add('hidden');
+        fullscreenHud.classList.remove('flex');
+        if (wakeLock) {
+          wakeLock.release().catch(() => {});
+          wakeLock = null;
+        }
+      }
+      engine.resize();
+    });
+
+    // Mic Beat Sync
+    let audioCtx: AudioContext | null = null;
+    let micStream: MediaStream | null = null;
+    let analyser: AnalyserNode | null = null;
+    let beatRaf: number | null = null;
+
+    async function toggleBeatSync() {
+      const active = !engine.getConfig().beatSync;
+      if (active) {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new AudioContext();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+
+          const tickBeat = () => {
+            if (!analyser) return;
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < 8; i++) sum += data[i];
+            engine.setBeatLevel(Math.min(1, sum / (8 * 200)));
+            beatRaf = requestAnimationFrame(tickBeat);
+          };
+          beatRaf = requestAnimationFrame(tickBeat);
+          applyPartial({ beatSync: true });
+          btnBeatQuick.textContent = 'Mic Sync: On';
+          btnBeatQuick.setAttribute('aria-pressed', 'true');
+          btnBeatStudio.textContent = 'Disable Mic';
+          btnBeatStudio.setAttribute('aria-pressed', 'true');
+        } catch {
+          alert('Microphone permission is required for Audio-Reactive Mic Sync.');
+        }
+      } else {
+        if (beatRaf) cancelAnimationFrame(beatRaf);
+        micStream?.getTracks().forEach((t) => t.stop());
+        audioCtx?.close().catch(() => {});
+        analyser = null;
+        engine.setBeatLevel(0);
+        applyPartial({ beatSync: false });
+        btnBeatQuick.textContent = 'Mic Sync: Off';
+        btnBeatQuick.setAttribute('aria-pressed', 'false');
+        btnBeatStudio.textContent = 'Enable Mic';
+        btnBeatStudio.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    btnBeatQuick.addEventListener('click', toggleBeatSync);
+    btnBeatStudio.addEventListener('click', toggleBeatSync);
+
+    // Exports
+    document.getElementById('ls-btn-export-png')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `lightstick-${Date.now()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    const btnExportWebm = document.getElementById('ls-btn-export-webm') as HTMLButtonElement;
+    btnExportWebm?.addEventListener('click', () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        alert('WebM recording is not supported in this browser.');
+        return;
+      }
+      const stream = canvas.captureStream(60);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lightstick-loop-${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        btnExportWebm.textContent = 'Record 4s WebM';
+        btnExportWebm.disabled = false;
+      };
+      btnExportWebm.textContent = 'Recording (4s)…';
+      btnExportWebm.disabled = true;
+      recorder.start();
+      window.setTimeout(() => recorder.stop(), 4000);
+    });
+
+    const btnCopyUrl = document.getElementById('ls-btn-copy-url') as HTMLButtonElement;
+    btnCopyUrl?.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(shareUrlInput.value);
+      btnCopyUrl.textContent = 'Copied!';
+      window.setTimeout(() => {
+        btnCopyUrl.textContent = 'Copy';
+      }, 1500);
+    });
+  </script>
+</Layout>
