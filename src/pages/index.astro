@@ -1,15 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import LedStage from '../components/LedStage.astro';
+import PresetsSection from '../components/PresetsSection.astro';
 import ControlStudio from '../components/ControlStudio.astro';
-import PresetsAndExport from '../components/PresetsAndExport.astro';
+import ExportSection from '../components/ExportSection.astro';
 ---
 
 <Layout>
   <main>
     <LedStage />
+    <PresetsSection />
     <ControlStudio />
-    <PresetsAndExport />
+    <ExportSection />
   </main>
 
   <script>
@@ -35,12 +37,57 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
       ...decodeConfigFromUrl(window.location.search),
     };
 
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const canvas = document.getElementById('led-canvas') as HTMLCanvasElement;
     const engine = new LedMatrixEngine(canvas, initialConfig);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotionQuery.matches) {
       engine.setPlaying(false);
     }
     engine.start();
+
+    // Pinned mini preview when main stage scrolls out of view
+    const pinnedBtn = document.getElementById('pinned-stage-preview') as HTMLButtonElement;
+    const pinnedCanvas = document.getElementById('pinned-stage-canvas') as HTMLCanvasElement;
+    const pinnedEngine = new LedMatrixEngine(pinnedCanvas, initialConfig, {
+      fixedSize: { width: 360, height: 120 },
+    });
+    let pinnedVisible = false;
+
+    function syncPinnedPreview(cfg: LedConfig) {
+      pinnedEngine.updateConfig(cfg);
+      if (!pinnedVisible) return;
+      if (reducedMotionQuery.matches || !engine.isPlaying()) {
+        pinnedEngine.stop();
+        pinnedEngine.render(3534, 0);
+      } else {
+        pinnedEngine.start();
+      }
+    }
+
+    const stageObserverTarget = document.getElementById('led-stage-wrapper');
+    if (stageObserverTarget && pinnedBtn) {
+      const stageObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          pinnedVisible = !entry.isIntersecting;
+          pinnedBtn.classList.toggle('hidden', !pinnedVisible);
+          if (pinnedVisible) {
+            syncPinnedPreview(engine.getConfig());
+          } else {
+            pinnedEngine.stop();
+          }
+        },
+        { threshold: 0.05 }
+      );
+      stageObserver.observe(stageObserverTarget);
+
+      pinnedBtn.addEventListener('click', () => {
+        document.getElementById('stage')?.scrollIntoView({
+          behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+        });
+      });
+    }
 
     // Handle responsive canvas resize
     const ro = new ResizeObserver(() => engine.resize());
@@ -77,11 +124,30 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
     const shareUrlInput = document.getElementById('share-url-input') as HTMLInputElement;
     const qrCanvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
 
+    function getContrastFg(hex: string): string {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3
+        ? clean.split('').map((c) => c + c).join('')
+        : clean;
+      if (full.length !== 6) return '#FFFFFF';
+      const r = parseInt(full.slice(0, 2), 16) / 255;
+      const g = parseInt(full.slice(2, 4), 16) / 255;
+      const b = parseInt(full.slice(4, 6), 16) / 255;
+      const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+      return lum > 0.179 ? '#000000' : '#FFFFFF';
+    }
+
     // Sync UI controls from config
     function syncUiFromConfig(cfg: LedConfig) {
+      const accentHex = cfg.rainbowText || cfg.effect === 'rainbow' ? '#CB009E' : cfg.color;
+      document.documentElement.style.setProperty('--led-accent', accentHex);
+      document.documentElement.style.setProperty('--led-accent-fg', getContrastFg(accentHex));
+
       quickText.value = cfg.text;
       studioText.value = cfg.text;
       selectFont.value = cfg.font;
+      selectFont.style.fontFamily = cfg.font;
       rangeFontsize.value = String(cfg.fontSize);
       valFontsize.textContent = `${cfg.fontSize}%`;
       rangePitch.value = String(cfg.dotPitch);
@@ -104,18 +170,15 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
       // Active button states for Pixel Shape & Direction
       document.querySelectorAll<HTMLButtonElement>('[data-pixel-shape]').forEach((btn) => {
         const active = btn.dataset.pixelShape === cfg.pixelShape;
-        btn.classList.toggle('bg-ink', active);
-        btn.classList.toggle('text-canvas', active);
-        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('led-accent-active', active);
       });
 
       document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach((btn) => {
         const active = btn.dataset.direction === cfg.direction;
-        btn.classList.toggle('bg-ink', active);
-        btn.classList.toggle('text-canvas', active);
-        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('led-accent-active', active);
       });
 
+      syncPinnedPreview(cfg);
       updateShareAndQr(cfg);
     }
 
@@ -141,14 +204,29 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
     syncUiFromConfig(initialConfig);
 
     // Text & Emoji listeners
+    let lastFocusedTextInput: HTMLInputElement = studioText;
+    quickText.addEventListener('focus', () => {
+      lastFocusedTextInput = quickText;
+    });
+    studioText.addEventListener('focus', () => {
+      lastFocusedTextInput = studioText;
+    });
+
     quickText.addEventListener('input', () => applyPartial({ text: quickText.value }));
     studioText.addEventListener('input', () => applyPartial({ text: studioText.value }));
 
     document.querySelectorAll<HTMLButtonElement>('[data-insert-emoji]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const emoji = btn.dataset.insertEmoji || '';
+        const target = lastFocusedTextInput || studioText;
         const cur = engine.getConfig().text;
-        applyPartial({ text: cur + emoji });
+        const start = target.selectionStart ?? cur.length;
+        const end = target.selectionEnd ?? cur.length;
+        const nextText = cur.slice(0, start) + emoji + cur.slice(end);
+        applyPartial({ text: nextText });
+        target.focus();
+        const caret = start + emoji.length;
+        target.setSelectionRange(caret, caret);
       });
     });
 
@@ -207,6 +285,7 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
       const next = !engine.isPlaying();
       engine.setPlaying(next);
       btnPlayPause.textContent = next ? 'Pause' : 'Play';
+      syncPinnedPreview(engine.getConfig());
     }
     btnPlayPause.addEventListener('click', togglePlay);
     canvas.addEventListener('click', togglePlay);
@@ -220,7 +299,9 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
         const found = PRESETS.find((p) => p.id === btn.dataset.presetId);
         if (found) {
           applyPartial({ ...DEFAULT_CONFIG, ...found.config });
-          document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById('stage')?.scrollIntoView({
+            behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+          });
         }
       });
     });
@@ -245,16 +326,16 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
       savedList.innerHTML = '';
       items.forEach((item, idx) => {
         const chip = document.createElement('div');
-        chip.className = 'inline-flex items-center rounded-[4px] border border-border bg-neutral-50 overflow-hidden';
+        chip.className = 'inline-flex items-center rounded-[4px] border border-neutral-700 bg-neutral-950 overflow-hidden';
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
-        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-ink hover:bg-neutral-200 cursor-pointer max-w-[220px] truncate';
+        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-canvas hover:bg-neutral-800 cursor-pointer max-w-[220px] truncate';
         loadBtn.textContent = item.text || 'Untitled';
         loadBtn.addEventListener('click', () => applyPartial(item));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'px-2 py-1.5 text-xs text-muted-ink hover:text-ink border-l border-border/50 cursor-pointer';
+        delBtn.className = 'px-2 py-1.5 text-xs text-neutral-400 hover:text-canvas border-l border-neutral-700 cursor-pointer';
         delBtn.textContent = '×';
         delBtn.title = 'Delete saved banner';
         delBtn.addEventListener('click', () => {
@@ -383,8 +464,10 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
           applyPartial({ beatSync: true });
           btnBeatQuick.textContent = 'Beat Sync: On';
           btnBeatQuick.setAttribute('aria-pressed', 'true');
+          btnBeatQuick.classList.add('led-accent-active');
           btnBeatStudio.textContent = 'Disable Mic';
           btnBeatStudio.setAttribute('aria-pressed', 'true');
+          btnBeatStudio.classList.add('led-accent-active');
         } catch {
           alert('Microphone permission is required for Audio-Reactive Beat Sync.');
         }
@@ -397,8 +480,10 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
         applyPartial({ beatSync: false });
         btnBeatQuick.textContent = 'Beat Sync: Off';
         btnBeatQuick.setAttribute('aria-pressed', 'false');
+        btnBeatQuick.classList.remove('led-accent-active');
         btnBeatStudio.textContent = 'Enable Mic';
         btnBeatStudio.setAttribute('aria-pressed', 'false');
+        btnBeatStudio.classList.remove('led-accent-active');
       }
     }
 
@@ -472,4 +557,69 @@ import PresetsAndExport from '../components/PresetsAndExport.astro';
       }
     });
   </script>
+
+  <section id="led-banner-seo" class="max-w-4xl mx-auto px-6 py-20 md:py-32 text-canvas/80">
+    <h2 class="text-4xl md:text-5xl font-bold text-canvas tracking-tight mb-8">Led Banner Generator &mdash; Create Digital LED Banner Displays Online</h2>
+
+    <p class="text-lg md:text-xl leading-relaxed mb-8">
+      A <strong>led banner</strong> is a digital dot-matrix display that scrolls text, emojis, and messages across a grid of bright LEDs. Whether you need a <strong>led banner sign</strong> for a storefront, a <strong>led banner display</strong> for an event, or a <strong>digital led banner</strong> for social media, our <strong>led banner generator</strong> lets you build, preview, and export high-contrast LED animations straight from your browser &mdash; no installation, no signup, and no cost.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">What is a led banner?</h3>
+    <p class="leading-relaxed mb-6">
+      A <strong>led banner</strong> (also called an LED scroller or LED dot-matrix sign) is an electronic display made of individual light-emitting diodes arranged in rows and columns. By switching dots on and off in sequence, the display creates the illusion of text moving across the screen &mdash; the classic scrolling LED effect seen on shop windows, stadiums, and concert venues. With our <strong>led banner online</strong> tool, you get that same look digitally: type your message, pick a font and color, adjust the scroll speed and direction, and watch your <strong>digital led banner</strong> animate in real time.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Led banner generator features</h3>
+    <p class="leading-relaxed mb-6">
+      Our <strong>led banner generator</strong> gives you full creative control over every pixel. Choose from retro pixel fonts, bold display typefaces, and neon-style effects. Adjust dot pitch, font size, glow intensity, and off-opacity to match the exact look of a physical <strong>led banner display</strong>. Toggle CRT scanlines for authentic retro feel, enable rainbow text for vibrant color cycling, and mirror your message horizontally or vertically. The audio-reactive beat sync option uses your microphone to make the banner pulse to music, turning your <strong>led scroller</strong> into a live visualizer.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">How to use the led banner online tool</h3>
+    <p class="leading-relaxed mb-6">
+      Using the <strong>led banner online</strong> generator takes seconds. Open the page, type your text into the quick input or studio editor, and the <strong>led banner</strong> preview updates instantly. Pick a scroll direction (left, right, up, or down), set the speed, choose an effect such as scroll, bounce, or blink, and select a border style. Once your <strong>digital led banner</strong> looks right, export it as a PNG image or record a 4-second WebM loop. You can also copy a shareable URL or generate a QR code to send your <strong>led banner sign</strong> design to anyone.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Led banner sign and digital led banner use cases</h3>
+    <p class="leading-relaxed mb-6">
+      Businesses use a <strong>led banner sign</strong> to announce sales, welcome customers, and display opening hours with eye-catching motion. Event organizers run a <strong>led banner display</strong> on screens to show schedules, sponsor messages, and live updates. Content creators add a <strong>digital led banner</strong> overlay to streams and videos for a retro-tech aesthetic. Gamers and streamers use the <strong>led scroller online</strong> tool to build custom chat alerts and subscriber animations. From retail to nightlife, any environment that needs attention-grabbing moving text benefits from a <strong>led banner generator</strong>.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Led scroller and led scroller online alternatives</h3>
+    <p class="leading-relaxed mb-6">
+      If you are searching for a <strong>led scroller</strong> or <strong>led scroller generator</strong>, our tool covers the same ground and more. Unlike static image makers, this is a live <strong>led scroller online</strong> application that animates in the browser with a real-time LED matrix engine. You can tune the exact dot spacing and scrolling physics to mimic a physical LED panel, then export the result as video or image. It is the fastest way to design a <strong>led scroller</strong> message without buying hardware.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Export and share your led banner display</h3>
+    <p class="leading-relaxed mb-6">
+      Every <strong>led banner</strong> you create can be saved locally in your browser, shared through a unique URL, or turned into a QR code for instant mobile viewing. Export a high-resolution PNG of your <strong>led banner display</strong> for print or web use, or record a seamless WebM loop for presentations and social posts. Your <strong>led banner sign</strong> design travels with you wherever you share it.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Start creating your led banner today</h3>
+    <p class="leading-relaxed mb-6">
+      Whether you need a <strong>led banner generator</strong> for business signage, a <strong>led banner online</strong> tool for content creation, or a fun <strong>led scroller</strong> to animate your message, ledbanner.com puts a professional <strong>digital led banner</strong> studio at your fingertips. Type your message, customize the look, and export your <strong>led banner display</strong> in seconds &mdash; all from your browser, completely free.
+    </p>
+
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Frequently Asked Questions About led banner</h3>
+
+    <p class="text-lg font-bold text-canvas mb-1">What is a led banner used for?</p>
+    <p class="leading-relaxed mb-4">
+      A <strong>led banner</strong> is used to scroll announcements, promotions, welcome messages, and alerts across a digital display. Our <strong>led banner generator</strong> recreates that effect online so you can design a <strong>led banner sign</strong> or <strong>digital led banner</strong> without any hardware.
+    </p>
+
+    <p class="text-lg font-bold text-canvas mb-1">Can I make a led banner online for free?</p>
+    <p class="leading-relaxed mb-4">
+      Yes. The <strong>led banner online</strong> generator runs entirely in your browser and is free to use. Create unlimited <strong>led scroller</strong> messages, preview them live, and export as PNG or WebM at no cost.
+    </p>
+
+    <p class="text-lg font-bold text-canvas mb-1">Is there a led scroller generator with audio sync?</p>
+    <p class="leading-relaxed mb-4">
+      Our <strong>led scroller generator</strong> includes an audio-reactive beat sync mode. Your <strong>led scroller online</strong> banner can pulse and flash in time with music captured through your microphone.
+    </p>
+
+    <p class="text-lg font-bold text-canvas mb-1">How do I export my led banner display?</p>
+    <p class="leading-relaxed mb-6">
+      Click Export PNG to save a still image of your <strong>led banner display</strong>, or Record WebM to save a looping video. You can also copy a shareable link or download a QR code for your <strong>led banner sign</strong> design.
+    </p>
+  </section>
 </Layout>

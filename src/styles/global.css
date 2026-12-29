@@ -19,11 +19,22 @@
 }
 
 @layer base {
+  :root {
+    --led-accent: #CB009E;
+    --led-accent-fg: #FFFFFF;
+  }
+
   html {
     scroll-behavior: smooth;
     background-color: #000000;
-    color: #000000;
+    color: #FFFFFF;
     font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   section[id] {
@@ -44,12 +55,12 @@
   }
 }
 
-/* Custom hairline range slider for calculator-style utility cards */
+/* Custom hairline range slider for dark studio cards */
 input[type="range"].led-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 2px;
-  background: #89868A;
+  background: #3B393D;
   border-radius: 0;
   cursor: pointer;
 }
@@ -59,8 +70,8 @@ input[type="range"].led-slider::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
   height: 14px;
-  background: #000000;
-  border: 1px solid #000000;
+  background: var(--led-accent, #CB009E);
+  border: 1px solid var(--led-accent, #CB009E);
   border-radius: 2px;
   cursor: pointer;
 }
@@ -68,8 +79,19 @@ input[type="range"].led-slider::-webkit-slider-thumb {
 input[type="range"].led-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  background: #000000;
-  border: 1px solid #000000;
+  background: var(--led-accent, #CB009E);
+  border: 1px solid var(--led-accent, #CB009E);
   border-radius: 2px;
   cursor: pointer;
+}
+
+.led-accent-active {
+  background-color: var(--led-accent, #CB009E) !important;
+  color: var(--led-accent-fg, #FFFFFF) !important;
+  border-color: var(--led-accent, #CB009E) !important;
+}
+
+.led-stage-glow {
+  border-color: color-mix(in srgb, var(--led-accent, #CB009E) 55%, #3B393D);
+  box-shadow: 0 0 38px -8px color-mix(in srgb, var(--led-accent, #CB009E) 42%, transparent);
 }

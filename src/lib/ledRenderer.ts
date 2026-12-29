@@ -1,5 +1,9 @@
 import type { LedConfig } from './ledConfig';
 
+export interface LedMatrixEngineOptions {
+  fixedSize?: { width: number; height: number };
+}
+
 export class LedMatrixEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
@@ -7,6 +11,7 @@ export class LedMatrixEngine {
   private offCtx: CanvasRenderingContext2D;
 
   private config: LedConfig;
+  private fixedSize?: { width: number; height: number };
   private playing = true;
   private rafId: number | null = null;
   private lastTime = 0;
@@ -14,7 +19,7 @@ export class LedMatrixEngine {
   private bounceDir = 1;
   private beatLevel = 0;
 
-  constructor(canvas: HTMLCanvasElement, initialConfig: LedConfig) {
+  constructor(canvas: HTMLCanvasElement, initialConfig: LedConfig, options?: LedMatrixEngineOptions) {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Could not initialize 2D canvas context');
@@ -26,6 +31,7 @@ export class LedMatrixEngine {
     this.offCtx = offCtx;
 
     this.config = { ...initialConfig };
+    this.fixedSize = options?.fixedSize;
     this.resize();
   }
 
@@ -49,7 +55,20 @@ export class LedMatrixEngine {
     this.beatLevel = Math.max(0, Math.min(1, level));
   }
 
+  public resetScroll() {
+    this.scrollOffset = 0;
+    this.bounceDir = 1;
+  }
+
   public resize() {
+    if (this.fixedSize) {
+      if (this.canvas.width !== this.fixedSize.width || this.canvas.height !== this.fixedSize.height) {
+        this.canvas.width = this.fixedSize.width;
+        this.canvas.height = this.fixedSize.height;
+      }
+      return;
+    }
+
     const rect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(320, Math.floor(rect.width * dpr));

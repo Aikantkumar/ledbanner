@@ -135,6 +135,15 @@ On narrower screens, the design should preserve the order of importance: headlin
 - Use descriptive alt text for the 3D illustration and the chart-like art objects.
 - Keep byline text and article body copy readable at the smaller end of the type scale without tightening tracking further.
 
+## Home Page LED Studio Overrides
+
+The LED Banner home page (`src/pages/index.astro`) adapts the base editorial system for a live, interactive darkroom workflow:
+
+- **Dark throughout**: The stage, vibe presets, control studio, export/QR, and shortcuts sections all sit on dark surfaces (`#000000` canvas, `#0A0A0A` cards, `#262626` borders) rather than switching to white below the fold. The QR code keeps a white quiet zone for reliable scanning.
+- **Flow**: `stage (with quick text input) → presets (vibe filter + live previews) → control studio → export & QR → shortcuts`.
+- **Dynamic LED accent tinting**: `--led-accent` tracks the active LED colour (default `#CB009E`) and tints active buttons, slider thumbs, and a soft glow around the LED stage. `--led-accent-fg` switches between `#000000` and `#FFFFFF` based on relative luminance so button text remains readable.
+- **Motion**: Transitions respond only to user actions (hover, focus, selection, preset load) and respect `prefers-reduced-motion`.
+
 ## Scope note
 
 This guide covers the dark home hero, the article hero and reading column, the code sample card, and the OKLCH utility screens. It does not define mobile breakpoints, motion, hover or loading states, footer content, or any unseen account or commerce pages.

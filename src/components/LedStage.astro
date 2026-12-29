@@ -1,18 +1,21 @@
 ---
 ---
 
-<section id="stage" class="bg-surface-dark text-canvas min-h-[88vh] flex flex-col justify-between px-6 py-8 md:px-12 md:py-10">
+<section id="stage" class="bg-surface-dark text-canvas flex flex-col justify-between px-4 py-4 sm:px-6 md:px-12 md:py-6">
   <a
-    href="#studio"
+    href="#presets"
     class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 rounded-[4px] bg-canvas text-ink px-3 py-2 text-xs font-bold uppercase tracking-[0.08em]"
   >
-    Skip to Studio Controls
+    Skip to Presets
   </a>
   <!-- Top utility bar -->
-  <header class="flex items-center justify-between gap-4">
-    <div class="flex items-center gap-6">
-      <a href="/" class="inline-flex items-center gap-2.5 text-canvas no-underline group">
-        <span class="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent-magenta"></span>
+  <header class="flex items-center justify-between gap-2 sm:gap-4">
+    <div class="flex items-center gap-4 md:gap-6 min-w-0">
+      <a href="/" class="inline-flex items-center gap-2 text-canvas no-underline group shrink-0">
+        <span
+          class="inline-block w-2.5 h-2.5 rounded-[2px] transition-colors"
+          style="background-color: var(--led-accent, #CB009E);"
+        ></span>
         <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
       </a>
 
@@ -47,37 +50,36 @@
     </div>
 
     <!-- Mobile nav links -->
-    <nav aria-label="Primary" class="flex lg:hidden items-center gap-3 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
+    <nav aria-label="Primary" class="flex sm:hidden items-center gap-2.5 text-[0.7rem] font-bold tracking-[0.06em] uppercase text-border shrink-0">
       <a href="/neon" class="text-canvas underline underline-offset-4">Neon</a>
       <a href="/graffiti" class="text-canvas underline underline-offset-4">Graffiti</a>
       <a href="/lightstick" class="text-canvas underline underline-offset-4">Stick</a>
-      <a href="#studio" class="hover:text-canvas transition-colors">Studio</a>
     </nav>
 
     <button
       id="btn-fullscreen-top"
       type="button"
-      class="rounded-[4px] bg-canvas text-ink px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors cursor-pointer"
+      class="rounded-[4px] bg-canvas text-ink px-3 py-1.5 sm:px-4 sm:py-2 text-[0.7rem] sm:text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors cursor-pointer shrink-0"
     >
-      Launch Fullscreen
+      Fullscreen
     </button>
   </header>
 
   <!-- Asymmetric Hero Frame: Left Navigation Rail + Central Stage -->
-  <div class="grid grid-cols-1 lg:grid-cols-[160px_1fr] gap-10 lg:gap-12 items-start my-auto py-10 md:py-14">
+  <div class="grid grid-cols-1 lg:grid-cols-[150px_1fr] gap-6 lg:gap-10 items-start py-4 md:py-6">
     <!-- Left Navigation Rail -->
-    <aside class="hidden lg:flex flex-col gap-4 pt-2" aria-label="Section navigation">
+    <aside class="hidden lg:flex flex-col gap-3.5 pt-1" aria-label="Section navigation">
       <a href="#stage" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-canvas">
-        <span class="w-1.5 h-1.5 rounded-[1px] bg-action"></span>
+        <span class="w-1.5 h-1.5 rounded-[1px]" style="background-color: var(--led-accent, #CB009E);"></span>
         Stage
-      </a>
-      <a href="#studio" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
-        <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
-        Studio
       </a>
       <a href="#presets" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
         Presets
+      </a>
+      <a href="#studio" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
+        <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
+        Studio
       </a>
       <a href="#export" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
@@ -90,24 +92,21 @@
     </aside>
 
     <!-- Main Stage Column -->
-    <div class="max-w-5xl w-full">
-      <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border mb-4">
-        Programmable Dot-Matrix &amp; Neon Signboard
-      </p>
-      <h1 class="text-[2.75rem] sm:text-[3.75rem] md:text-[4.5rem] font-bold leading-[0.92] tracking-[-0.04em] text-canvas mb-8 max-w-3xl text-balance">
+    <div class="max-w-5xl w-full min-w-0">
+      <h1 class="text-[1.85rem] sm:text-[2.6rem] md:text-[3.25rem] font-bold leading-[0.96] tracking-[-0.035em] text-canvas mb-4 max-w-3xl text-balance">
         Turn text &amp; emojis into live LED banners.
       </h1>
 
       <!-- Live LED Canvas Stage -->
       <div
         id="led-stage-wrapper"
-        class="relative w-full rounded-[4px] border border-muted-ink bg-surface-dark overflow-hidden"
+        class="led-stage-glow relative w-full rounded-[4px] border bg-surface-dark overflow-hidden transition-shadow duration-300"
       >
         <canvas
           id="led-canvas"
           tabindex="0"
           role="button"
-          class="block w-full h-[210px] sm:h-[270px] md:h-[320px] cursor-pointer"
+          class="block w-full h-[160px] sm:h-[215px] md:h-[250px] cursor-pointer"
           aria-label="Live LED Banner Display — click or press Space to play or pause"
         ></canvas>
 
@@ -132,8 +131,8 @@
       </div>
 
       <!-- Quick Stage Action Bar -->
-      <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div class="flex-1 flex items-center rounded-[4px] border border-muted-ink bg-surface-dark px-3 py-2 focus-within:border-canvas focus-within:ring-2 focus-within:ring-action">
+      <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex-1 flex items-center rounded-[4px] border border-muted-ink bg-neutral-950 px-3 py-2 focus-within:border-canvas">
           <span class="font-mono text-xs text-border mr-2 select-none" aria-hidden="true">&gt;</span>
           <input
             id="quick-text-input"
@@ -147,11 +146,11 @@
           />
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <button
             id="btn-play-pause"
             type="button"
-            class="rounded-[4px] border border-muted-ink bg-surface-dark text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+            class="rounded-[4px] border border-muted-ink bg-neutral-950 text-canvas px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
           >
             Pause
           </button>
@@ -159,15 +158,15 @@
             id="btn-beat-quick"
             type="button"
             aria-pressed="false"
-            class="rounded-[4px] border border-muted-ink bg-surface-dark text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+            class="rounded-[4px] border border-muted-ink bg-neutral-950 text-canvas px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
           >
             Beat Sync: Off
           </button>
           <a
-            href="#studio"
-            class="rounded-[4px] bg-canvas text-ink px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors no-underline text-center"
+            href="#presets"
+            class="led-accent-active rounded-[4px] px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-colors no-underline text-center"
           >
-            Customize
+            Pick a Vibe
           </a>
         </div>
       </div>
@@ -175,8 +174,28 @@
   </div>
 
   <!-- Stage bottom metadata -->
-  <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-muted-ink/40 text-[0.75rem] font-mono text-border">
-    <span>60FPS CANVAS ENGINE · ZERO ACCOUNT · WAKE-LOCK READY</span>
-    <span>SCROLL DOWN FOR STUDIO CONTROLS ↓</span>
+  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-muted-ink/40 text-[0.7rem] font-mono text-neutral-400">
+    <span>PICK A VIBE · CUSTOMISE · SHARE</span>
+    <span>SCROLL FOR PRESETS &amp; STUDIO ↓</span>
   </div>
 </section>
+
+<!-- Pinned live mini preview (shown when main stage scrolls out of view) -->
+<button
+  id="pinned-stage-preview"
+  type="button"
+  aria-label="Scroll back to main LED stage"
+  class="hidden fixed top-3 right-3 z-40 w-[144px] sm:w-[192px] rounded-[4px] border border-neutral-700 bg-surface-dark/95 p-1.5 shadow-lg backdrop-blur-xs cursor-pointer hover:border-canvas transition-colors text-left"
+>
+  <canvas
+    id="pinned-stage-canvas"
+    width="360"
+    height="120"
+    aria-hidden="true"
+    class="block w-full aspect-[3/1] rounded-[2px] bg-surface-dark"
+  ></canvas>
+  <span class="mt-1 flex items-center justify-between text-[0.65rem] font-mono uppercase tracking-[0.06em] text-neutral-300 px-0.5">
+    <span>Live Stage</span>
+    <span>↑ Back</span>
+  </span>
+</button>

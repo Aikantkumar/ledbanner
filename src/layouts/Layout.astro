@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = 'ledbanner — Programmable LED Dot-Matrix & Neon Scroller',
-  description = 'Generate high-contrast LED dot-matrix banners from text and emojis. Real-time shaders, audio-reactive beat sync, fullscreen wake-lock, QR sharing, and WebM/PNG export at ledbanner.com.',
+  title = 'Led Banner Generator | Free Online LED Banner & Digital LED Scroller',
+  description = 'Create custom led banner displays online with the led banner generator. Design digital led banner signs, led scroller messages, and animated led banner displays. Real-time preview, audio-reactive beat sync, fullscreen mode, QR sharing, and PNG/WebM export.',
 } = Astro.props;
 ---
 
@@ -30,6 +30,16 @@ const {
     <meta property="og:url" content="https://ledbanner.com/" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="ledbanner" />
+    <meta property="og:image" content="https://ledbanner.com/og-image.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://ledbanner.com/og-image.svg" />
 
     <!-- Fonts: UI (Space Grotesk + Martian Mono), LED Canvas, Neon Sign & Graffiti Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

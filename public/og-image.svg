@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#000000" />
+  <text x="600" y="300" dominant-baseline="middle" text-anchor="middle" font-family="'Martian Mono', monospace" font-size="96" font-weight="700" fill="#CB009E" letter-spacing="4">ledbanner</text>
+  <text x="600" y="400" dominant-baseline="middle" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="32" fill="#89868A">Led Banner Generator &bull; LED Scroller &bull; Digital LED Display</text>
+</svg>
