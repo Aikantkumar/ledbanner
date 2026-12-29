@@ -88,10 +88,10 @@ input[type="range"].led-slider::-moz-range-thumb {
 .led-accent-active {
   background-color: var(--led-accent, #CB009E) !important;
   color: var(--led-accent-fg, #FFFFFF) !important;
-  border-color: var(--led-accent, #CB009E) !important;
+  border-color: var(--led-accent-border, var(--led-accent, #CB009E)) !important;
 }
 
 .led-stage-glow {
-  border-color: color-mix(in srgb, var(--led-accent, #CB009E) 55%, #3B393D);
-  box-shadow: 0 0 38px -8px color-mix(in srgb, var(--led-accent, #CB009E) 42%, transparent);
+  border-color: color-mix(in srgb, var(--led-accent-border, var(--led-accent, #CB009E)) 55%, #3B393D);
+  box-shadow: 0 0 38px -8px color-mix(in srgb, var(--led-accent-border, var(--led-accent, #CB009E)) 42%, transparent);
 }

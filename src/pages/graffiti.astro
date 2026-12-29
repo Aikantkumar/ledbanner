@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import GraffitiStage from '../components/GraffitiStage.astro';
+import GraffitiPresetsSection from '../components/GraffitiPresetsSection.astro';
 import GraffitiStudio from '../components/GraffitiStudio.astro';
-import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.astro';
+import GraffitiExportSection from '../components/GraffitiExportSection.astro';
 ---
 
 <Layout
@@ -11,8 +12,9 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
 >
   <main>
     <GraffitiStage />
+    <GraffitiPresetsSection />
     <GraffitiStudio />
-    <GraffitiPresetsAndExport />
+    <GraffitiExportSection />
   </main>
 
   <script>
@@ -40,12 +42,51 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
       ...decodeGraffitiConfigFromUrl(window.location.search),
     };
 
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const canvas = document.getElementById('graf-canvas') as HTMLCanvasElement;
     const engine = new GraffitiEngine(canvas, initialConfig);
     engine.start();
 
+    // Pinned mini preview when main stage scrolls out of view
+    const pinnedBtn = document.getElementById('graf-pinned-preview') as HTMLButtonElement;
+    const pinnedCanvas = document.getElementById('graf-pinned-canvas') as HTMLCanvasElement;
+    const pinnedEngine = new GraffitiEngine(pinnedCanvas, initialConfig, {
+      fixedSize: { width: 360, height: 225 },
+    });
+    let pinnedVisible = false;
+
+    function syncPinnedPreview(cfg: GraffitiConfig) {
+      pinnedEngine.updateConfig({ ...cfg, animation: 'static' });
+      if (!pinnedVisible) return;
+      pinnedEngine.renderFrame(performance.now());
+    }
+
+    const stageObserverTarget = document.getElementById('graf-stage-wrapper');
+    if (stageObserverTarget && pinnedBtn) {
+      const stageObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          pinnedVisible = !entry.isIntersecting;
+          pinnedBtn.classList.toggle('hidden', !pinnedVisible);
+          if (pinnedVisible) {
+            syncPinnedPreview(engine.getConfig());
+          }
+        },
+        { threshold: 0.05 }
+      );
+      stageObserver.observe(stageObserverTarget);
+
+      pinnedBtn.addEventListener('click', () => {
+        document.getElementById('stage')?.scrollIntoView({
+          behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+        });
+      });
+    }
+
     document.fonts?.ready.then(() => {
       engine.resize();
+      if (pinnedVisible) syncPinnedPreview(engine.getConfig());
     });
 
     const ro = new ResizeObserver(() => engine.resize());
@@ -101,10 +142,21 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
     const shareUrlInput = document.getElementById('graf-share-url') as HTMLInputElement;
     const qrCanvas = document.getElementById('graf-qr-canvas') as HTMLCanvasElement;
 
+    function getLuminance(hex: string): number {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3
+        ? clean.split('').map((c) => c + c).join('')
+        : clean;
+      if (full.length !== 6) return 0.5;
+      const r = parseInt(full.slice(0, 2), 16) / 255;
+      const g = parseInt(full.slice(2, 4), 16) / 255;
+      const b = parseInt(full.slice(4, 6), 16) / 255;
+      const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+    }
+
     function toggleBtnState(el: HTMLElement, active: boolean) {
-      el.classList.toggle('bg-ink', active);
-      el.classList.toggle('text-canvas', active);
-      el.classList.toggle('border-ink', active);
+      el.classList.toggle('led-accent-active', active);
     }
 
     let qrTimer: number | null = null;
@@ -135,6 +187,14 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
     }
 
     function syncUiFromConfig(cfg: GraffitiConfig) {
+      const accentHex = cfg.fillColor || '#FF7A00';
+      const lum = getLuminance(accentHex);
+      const accentFg = lum > 0.179 ? '#000000' : '#FFFFFF';
+      const accentBorder = lum < 0.06 ? '#FFFFFF' : accentHex;
+      document.documentElement.style.setProperty('--led-accent', accentHex);
+      document.documentElement.style.setProperty('--led-accent-fg', accentFg);
+      document.documentElement.style.setProperty('--led-accent-border', accentBorder);
+
       quickText.value = cfg.text.replace(/\n/g, ' / ');
       studioText.value = cfg.text;
       selectFont.value = cfg.font;
@@ -200,6 +260,7 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
         toggleBtnState(b, b.dataset.grafFontCard === cfg.font)
       );
 
+      syncPinnedPreview(cfg);
       updateShareAndQr(cfg);
     }
 
@@ -209,6 +270,27 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
     }
 
     syncUiFromConfig(initialConfig);
+
+    // Studio Tabs
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-graf-tab]'));
+    const tabPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-graf-panel]'));
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.grafTab;
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.classList.toggle('led-accent-active', active);
+          b.classList.toggle('border-transparent', active);
+          b.classList.toggle('border-neutral-700', !active);
+          b.classList.toggle('bg-neutral-950', !active);
+          b.classList.toggle('text-neutral-300', !active);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.grafPanel !== target);
+        });
+      });
+    });
 
     // Quick & Studio text inputs
     quickText.addEventListener('input', () => {
@@ -360,12 +442,13 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
       applyPartial({ ...DEFAULT_GRAFFITI_CONFIG });
     });
 
-    // Presets
+    // Presets (keep the user's typed text)
     document.querySelectorAll<HTMLButtonElement>('[data-graf-preset]').forEach((btn) =>
       btn.addEventListener('click', () => {
         const found = GRAFFITI_PRESETS.find((p) => p.id === btn.dataset.grafPreset);
         if (found) {
-          applyPartial({ ...DEFAULT_GRAFFITI_CONFIG, ...found.config });
+          const currentText = engine.getConfig().text;
+          applyPartial({ ...DEFAULT_GRAFFITI_CONFIG, ...found.config, text: currentText });
           document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth' });
         }
       })
@@ -389,16 +472,16 @@ import GraffitiPresetsAndExport from '../components/GraffitiPresetsAndExport.ast
       savedList.innerHTML = '';
       items.forEach((item, idx) => {
         const chip = document.createElement('div');
-        chip.className = 'inline-flex items-center rounded-[4px] border border-border bg-neutral-50 overflow-hidden';
+        chip.className = 'inline-flex items-center rounded-[4px] border border-neutral-700 bg-neutral-950 overflow-hidden';
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
-        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-ink hover:bg-neutral-200 cursor-pointer max-w-[220px] truncate';
+        loadBtn.className = 'px-3 py-1.5 font-mono text-xs text-canvas hover:bg-neutral-800 cursor-pointer max-w-[220px] truncate';
         loadBtn.textContent = (item.text || 'Untitled').replace(/\n/g, ' / ');
         loadBtn.addEventListener('click', () => applyPartial(item));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'px-2 py-1.5 text-xs text-muted-ink hover:text-ink border-l border-border/50 cursor-pointer';
+        delBtn.className = 'px-2 py-1.5 text-xs text-neutral-400 hover:text-canvas border-l border-neutral-700 cursor-pointer';
         delBtn.textContent = '×';
         delBtn.setAttribute('aria-label', 'Delete saved piece');
         delBtn.addEventListener('click', () => {

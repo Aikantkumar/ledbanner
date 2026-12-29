@@ -1,4 +1,9 @@
-import type { Graffiti3DAngle, GraffitiConfig } from './graffitiConfig';
+import { GRAFFITI_FONT_OPTIONS, type Graffiti3DAngle, type GraffitiConfig } from './graffitiConfig';
+
+export interface GraffitiEngineOptions {
+  fixedSize?: { width: number; height: number };
+  autoFit?: boolean;
+}
 
 interface GlyphPos {
   char: string;
@@ -41,13 +46,17 @@ export class GraffitiEngine {
   private customBgImage: HTMLImageElement | null = null;
   private halftonePattern: CanvasPattern | null = null;
   private lastHalftoneKey = '';
+  private fixedSize?: { width: number; height: number };
+  private autoFit: boolean;
 
-  constructor(canvas: HTMLCanvasElement, initialConfig: GraffitiConfig) {
+  constructor(canvas: HTMLCanvasElement, initialConfig: GraffitiConfig, options?: GraffitiEngineOptions) {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not initialize 2D canvas context');
     this.ctx = ctx;
     this.config = { ...initialConfig };
+    this.fixedSize = options?.fixedSize;
+    this.autoFit = Boolean(options?.autoFit);
     this.resize();
   }
 
@@ -70,6 +79,15 @@ export class GraffitiEngine {
   }
 
   public resize() {
+    if (this.fixedSize) {
+      if (this.canvas.width !== this.fixedSize.width || this.canvas.height !== this.fixedSize.height) {
+        this.canvas.width = this.fixedSize.width;
+        this.canvas.height = this.fixedSize.height;
+      }
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return;
+    }
+
     const rect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -207,12 +225,15 @@ export class GraffitiEngine {
     lines: string[],
     w: number,
     h: number,
-    fontSize: number
+    fontSize: number,
+    letterSpacingOverride?: number,
+    centerOffsetY = 0
   ): { glyphs: GlyphPos[]; totalWidth: number; totalHeight: number } {
-    const { align, letterSpacing, lineHeight, curve } = this.config;
+    const { align, lineHeight, curve } = this.config;
+    const letterSpacing = letterSpacingOverride ?? this.config.letterSpacing;
     const lineStep = fontSize * lineHeight;
     const totalHeight = lines.length * lineStep;
-    const startY = h / 2 - totalHeight / 2 + lineStep * 0.52;
+    const startY = h / 2 + centerOffsetY - totalHeight / 2 + lineStep * 0.52;
 
     const glyphs: GlyphPos[] = [];
     let maxLineWidth = 0;
@@ -350,9 +371,9 @@ export class GraffitiEngine {
   }
 
   public renderFrame(now: number, options?: { transparent?: boolean }) {
-    const rect = this.canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+    const rect = this.fixedSize ? null : this.canvas.getBoundingClientRect();
+    const w = this.fixedSize ? this.fixedSize.width : (rect?.width ?? 0);
+    const h = this.fixedSize ? this.fixedSize.height : (rect?.height ?? 0);
     if (w <= 0 || h <= 0) return;
 
     const ctx = this.ctx;
@@ -364,30 +385,92 @@ export class GraffitiEngine {
     const rawLines = (cfg.text || 'GRAFFITI').split('\n');
     const lines = rawLines.length ? rawLines : ['GRAFFITI'];
 
-    // Scale font size slightly for smaller viewports
-    const scaleFactor = Math.min(1, w / 860);
-    let fontSize = Math.round(cfg.fontSize * Math.max(0.55, scaleFactor));
+    const fontMeta = GRAFFITI_FONT_OPTIONS.find((f) => f.value === cfg.font);
+    const fontWeight = String(fontMeta?.weight ?? 400);
+    const skewRad = (cfg.slant * Math.PI) / 180;
+    const vec3D = get3DVector(cfg.shadow3DAngle);
 
-    // Pulse animation
+    let fontSize = Math.round(cfg.fontSize * Math.max(0.55, Math.min(1, w / 860)));
     if (cfg.animation === 'pulse') {
       fontSize = Math.round(fontSize * (1 + Math.sin(elapsed * 4) * 0.035));
     }
 
-    const fontWeight = cfg.font.includes('Londrina Solid')
-      ? '900'
-      : cfg.font.includes('Syne')
-        ? '800'
-        : cfg.font.includes('Stardos')
-          ? '700'
-          : '400';
-    ctx.font = `${fontWeight} ${fontSize}px ${cfg.font}`;
+    let effLetterSpacing = cfg.letterSpacing;
+    let effOutlineWidth = cfg.outlineWidth;
+    let effHaloWidth = cfg.haloWidth;
+    let effShadow3DDepth = cfg.shadow3DDepth;
+    let effDripLength = cfg.dripLength;
+    let centerOffsetY = 0;
+
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    const { glyphs, totalWidth, totalHeight } = this.computeGlyphPositions(ctx, lines, w, h, fontSize);
-    const skewRad = (cfg.slant * Math.PI) / 180;
+    if (this.autoFit) {
+      const addonSideW =
+        cfg.addon === 'stars' || cfg.addon === 'arrows' || cfg.addon === 'bolts' ? 116 : 0;
+      const addonTopH = cfg.addon === 'crown' ? 42 : 0;
+      const targetW = Math.max(40, w * 0.85 - addonSideW);
+      const targetH = Math.max(40, h * 0.7 - addonTopH);
+
+      const measureArtAt = (fs: number) => {
+        const s = fs / Math.max(1, cfg.fontSize);
+        const ls = cfg.letterSpacing * s;
+        const ow = cfg.showOutline ? Math.max(1.5, cfg.outlineWidth * s) : 0;
+        const hw = cfg.showHalo ? Math.max(2, cfg.haloWidth * s) : 0;
+        const d3 = cfg.show3D ? Math.max(2, cfg.shadow3DDepth * s) : 0;
+        const dr = cfg.showDrips ? Math.max(6, cfg.dripLength * s) : 0;
+
+        ctx.font = `${fontWeight} ${fs}px ${cfg.font}`;
+        const { totalWidth, totalHeight } = this.computeGlyphPositions(ctx, lines, w, h, fs, ls);
+
+        const slantW = Math.abs(Math.tan(skewRad)) * fs * 0.65;
+        const strokePad = cfg.showHalo ? ow + hw * 0.5 : ow;
+        const depthW = Math.abs(vec3D.dx) * d3;
+        const depthH = Math.abs(vec3D.dy) * d3;
+        const curveH = Math.abs(cfg.curve / 100) * 55 * 0.65;
+        const dripExtraH = cfg.showDrips ? Math.max(0, dr * 0.75) : 0;
+
+        const artW = totalWidth + slantW + strokePad * 2 + depthW;
+        const artH = totalHeight + curveH + strokePad * 2 + depthH + dripExtraH;
+        return { artW, artH, ls, ow, hw, d3, dr };
+      };
+
+      const refSize = 100;
+      const ref = measureArtAt(refSize);
+      const fitScale = Math.min(targetW / Math.max(1, ref.artW), targetH / Math.max(1, ref.artH));
+      fontSize = Math.max(20, Math.min(200, Math.floor(refSize * fitScale)));
+
+      const check = measureArtAt(fontSize);
+      if (check.artW > targetW || check.artH > targetH) {
+        const tighten = Math.min(targetW / check.artW, targetH / check.artH);
+        fontSize = Math.max(20, Math.floor(fontSize * tighten * 0.98));
+      }
+
+      const finalScale = fontSize / Math.max(1, cfg.fontSize);
+      effLetterSpacing = cfg.letterSpacing * finalScale;
+      effOutlineWidth = cfg.showOutline ? Math.max(1.5, cfg.outlineWidth * finalScale) : 0;
+      effHaloWidth = cfg.showHalo ? Math.max(2, cfg.haloWidth * finalScale) : 0;
+      effShadow3DDepth = cfg.show3D ? Math.max(2, cfg.shadow3DDepth * finalScale) : 0;
+      effDripLength = cfg.showDrips ? Math.max(6, cfg.dripLength * finalScale) : 0;
+
+      // Shift vertically slightly if crown on top or drips/3D on bottom so nothing clips
+      const topExtra = cfg.addon === 'crown' ? 18 : 0;
+      const botExtra = (cfg.showDrips ? effDripLength * 0.45 : 0) + (vec3D.dy > 0 ? effShadow3DDepth * 0.35 : 0);
+      centerOffsetY = (topExtra - botExtra) * 0.5;
+    }
+
+    ctx.font = `${fontWeight} ${fontSize}px ${cfg.font}`;
+    const { glyphs, totalWidth, totalHeight } = this.computeGlyphPositions(
+      ctx,
+      lines,
+      w,
+      h,
+      fontSize,
+      effLetterSpacing,
+      centerOffsetY
+    );
 
     // 1. Spray Paint Mist behind piece
     if (cfg.showSprayMist) {
@@ -447,15 +530,15 @@ export class GraffitiEngine {
 
     // 2. Outer Forcefield / Halo Layer
     if (cfg.showHalo) {
-      const totalHaloWidth = (cfg.showOutline ? cfg.outlineWidth : 0) + cfg.haloWidth;
+      const totalHaloWidth = (cfg.showOutline ? effOutlineWidth : 0) + effHaloWidth;
       drawGlyphsPass('stroke', 0, 0, totalHaloWidth, cfg.haloColor);
     }
 
     // 3. 3D Extrusion / Block Shadow Layer
-    if (cfg.show3D && cfg.shadow3DDepth > 0) {
-      const vec = get3DVector(cfg.shadow3DAngle);
-      const steps = Math.max(2, Math.round(cfg.shadow3DDepth));
-      const strokeW = cfg.showOutline ? cfg.outlineWidth : 4;
+    if (cfg.show3D && effShadow3DDepth > 0) {
+      const vec = vec3D;
+      const steps = Math.max(2, Math.round(effShadow3DDepth));
+      const strokeW = cfg.showOutline ? effOutlineWidth : Math.max(2, 4 * (fontSize / Math.max(1, cfg.fontSize)));
       for (let s = steps; s >= 1; s--) {
         const ox = vec.dx * s;
         const oy = vec.dy * s;
@@ -465,8 +548,8 @@ export class GraffitiEngine {
     }
 
     // 4. Main Outline (Keyline) Layer
-    if (cfg.showOutline && cfg.outlineWidth > 0) {
-      drawGlyphsPass('stroke', 0, 0, cfg.outlineWidth * 2, cfg.outlineColor);
+    if (cfg.showOutline && effOutlineWidth > 0) {
+      drawGlyphsPass('stroke', 0, 0, effOutlineWidth * 2, cfg.outlineColor);
     }
 
     // 5. Fill Layer (Solid, Gradient, Chrome, Halftone, or Rainbow Animated)
@@ -511,13 +594,13 @@ export class GraffitiEngine {
         if (g.char.trim() === '' || rand() > 0.55) return;
         const dripX = g.x + (rand() - 0.5) * (g.width * 0.5);
         const startY = g.y + fontSize * 0.28;
-        const len = (0.35 + rand() * 0.65) * cfg.dripLength;
-        const r = 2.2 + rand() * 2.5;
+        const len = (0.35 + rand() * 0.65) * effDripLength;
+        const r = Math.max(1.2, (2.2 + rand() * 2.5) * (this.autoFit ? fontSize / Math.max(1, cfg.fontSize) : 1));
         const color = idx % 2 === 0 ? cfg.fillColor : cfg.fillColor3;
 
         if (cfg.showOutline) {
           ctx.strokeStyle = cfg.outlineColor;
-          ctx.lineWidth = r * 2 + 2.5;
+          ctx.lineWidth = r * 2 + (this.autoFit ? Math.max(1, 2.5 * (fontSize / Math.max(1, cfg.fontSize))) : 2.5);
           ctx.beginPath();
           ctx.moveTo(dripX, startY);
           ctx.lineTo(dripX, startY + len);
