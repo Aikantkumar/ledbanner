@@ -2,441 +2,519 @@
 import {
   NEON_FONT_CATEGORIES,
   NEON_FONT_OPTIONS,
-  NEON_QUICK_SYMBOLS,
+  NEON_EMOJI_GROUPS,
   NEON_COLORS,
   NEON_SIZE_SPECS,
 } from '../lib/neonConfig';
+
+const STUDIO_TABS = [
+  { id: 'text', label: 'Text' },
+  { id: 'colour', label: 'Colour' },
+  { id: 'motion', label: 'Motion' },
+  { id: 'backing', label: 'Backing' },
+  { id: 'room', label: 'Room' },
+] as const;
 ---
 
-<section id="studio" class="bg-canvas text-ink px-6 py-16 md:px-12 md:py-20 border-t border-ink">
+<section id="studio" class="bg-surface-dark text-canvas px-4 py-12 sm:px-6 md:px-12 md:py-16 border-t border-muted-ink/40">
   <div class="max-w-6xl mx-auto">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
       <div>
-        <p class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-action mb-2">
-          01 / Neon Studio
-        </p>
-        <h2 class="text-[2.25rem] md:text-[3rem] font-bold leading-[0.95] tracking-[-0.03em]">
-          Typography, Tubes &amp; Room Staging
+        <h2 class="text-[2rem] md:text-[2.75rem] font-bold leading-[0.95] tracking-[-0.03em] text-canvas">
+          Customise Your Neon Sign
         </h2>
+        <p class="text-sm text-neutral-400 mt-2">
+          Fine-tune typography, tube glow, motion, acrylic backing, and room staging.
+        </p>
       </div>
-      <button
-        id="neon-btn-reset"
-        type="button"
-        class="self-start md:self-auto rounded-[4px] border border-border bg-canvas text-ink px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-ink transition-colors cursor-pointer"
-      >
-        Reset Defaults
-      </button>
+      <div class="flex items-center gap-2 self-start md:self-auto">
+        <button
+          id="neon-btn-surprise"
+          type="button"
+          class="led-accent-active rounded-[4px] px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-opacity hover:opacity-90 cursor-pointer"
+        >
+          Surprise Me ✨
+        </button>
+        <button
+          id="neon-btn-reset"
+          type="button"
+          class="rounded-[4px] border border-neutral-700 bg-neutral-950 text-canvas px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+        >
+          Reset Defaults
+        </button>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Card 1: Message, Symbols & Typography -->
-      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
-        <div class="flex items-center justify-between border-b border-border/40 pb-3">
-          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Message &amp; Typography</h3>
-          <span class="font-mono text-xs text-muted-ink">MULTI-LINE / EMOJI</span>
-        </div>
+    <!-- Studio Tabs -->
+    <div
+      class="flex flex-wrap gap-2 mb-6 border-b border-neutral-800 pb-4"
+      role="tablist"
+      aria-label="Neon Studio Sections"
+    >
+      {STUDIO_TABS.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`neon-tab-${tab.id}`}
+          data-neon-tab={tab.id}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`neon-panel-${tab.id}`}
+          class:list={[
+            'rounded-[4px] border px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-colors cursor-pointer',
+            idx === 0
+              ? 'led-accent-active border-transparent'
+              : 'border-neutral-700 bg-neutral-950 text-neutral-300 hover:border-canvas hover:text-canvas',
+          ]}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
 
-        <div>
-          <label for="neon-studio-text" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-            Sign Text (Press Enter for new line)
-          </label>
-          <textarea
-            id="neon-studio-text"
-            name="studioNeonText"
-            rows="2"
-            autocomplete="off"
-            placeholder="Good Vibes&#10;Only ⚡"
-            class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 font-mono text-sm text-ink focus:border-ink resize-y"
-          >Good Vibes
+    <!-- Tab 1: Text -->
+    <div
+      id="neon-panel-text"
+      role="tabpanel"
+      aria-labelledby="neon-tab-text"
+      data-neon-panel="text"
+      class="rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 md:p-6 flex flex-col gap-5"
+    >
+      <div>
+        <label for="neon-studio-text" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+          Sign Text (Press Enter for new line)
+        </label>
+        <textarea
+          id="neon-studio-text"
+          name="studioNeonText"
+          rows="2"
+          autocomplete="off"
+          placeholder="Good Vibes&#10;Only ⚡"
+          class="w-full rounded-[4px] border border-neutral-700 bg-surface-dark px-3 py-2 font-mono text-sm text-canvas focus:border-canvas focus:outline-none resize-y"
+        >Good Vibes
 Only ⚡</textarea>
-          <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span class="text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted-ink mr-1">Symbols:</span>
-            {NEON_QUICK_SYMBOLS.map((sym) => (
-              <button
-                type="button"
-                data-neon-symbol={sym}
-                class="rounded-[4px] border border-border/70 px-2 py-1 text-sm hover:border-ink hover:bg-neutral-100 transition-colors cursor-pointer"
-                title={`Insert ${sym}`}
-              >
-                {sym}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="neon-select-font" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-              Neon Typeface
-            </label>
-            <select
-              id="neon-select-font"
-              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:border-ink"
-            >
-              {NEON_FONT_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => (
-                <optgroup label={cat.label}>
-                  {NEON_FONT_OPTIONS.filter((f) => f.category === cat.id).map((f) => (
-                    <option value={f.value}>{f.label} — {f.style}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-              Alignment
-            </span>
-            <div class="grid grid-cols-3 gap-1.5">
-              {(['left', 'center', 'right'] as const).map((al) => (
+        <!-- Vibe-grouped Emoji & Symbol Insert Buttons -->
+        <div class="mt-3 flex flex-col gap-2">
+          {NEON_EMOJI_GROUPS.map((group) => (
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[0.65rem] font-bold tracking-[0.08em] uppercase text-neutral-400 w-16 shrink-0">
+                {group.vibe}
+              </span>
+              {group.emojis.map((sym) => (
                 <button
                   type="button"
-                  data-neon-align={al}
-                  class="rounded-[4px] border border-border px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors cursor-pointer"
+                  data-neon-symbol={sym}
+                  class="rounded-[4px] border border-neutral-800 bg-surface-dark px-2 py-1 text-sm hover:border-canvas hover:bg-neutral-900 transition-colors cursor-pointer"
+                  title={`Insert ${sym}`}
                 >
-                  {al}
+                  {sym}
                 </button>
               ))}
             </div>
-          </div>
+          ))}
         </div>
+      </div>
 
-        <!-- Font Type Filter & Live Typeface Swatches -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-              Font Types
-            </span>
-            <div class="flex flex-wrap gap-1">
-              {NEON_FONT_CATEGORIES.map((cat) => (
-                <button
-                  type="button"
-                  data-neon-font-cat={cat.id}
-                  class={`rounded-[4px] border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
-                    cat.id === 'all'
-                      ? 'bg-ink text-canvas border-ink'
-                      : 'border-border bg-canvas text-ink hover:border-ink'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div
-            id="neon-font-grid"
-            class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[196px] overflow-y-auto pr-1"
+          <label for="neon-select-font" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+            Neon Typeface
+          </label>
+          <select
+            id="neon-select-font"
+            class="w-full rounded-[4px] border border-neutral-700 bg-surface-dark px-3 py-2 text-sm font-medium text-canvas focus:border-canvas focus:outline-none"
           >
-            {NEON_FONT_OPTIONS.map((f) => (
-              <button
-                type="button"
-                data-neon-font={f.value}
-                data-font-cat={f.category}
-                class="rounded-[4px] border border-border bg-canvas px-2.5 py-2 text-left hover:border-ink transition-colors cursor-pointer flex flex-col justify-between gap-0.5 min-w-0"
-                title={`${f.label} (${f.style})`}
-              >
-                <span
-                  class="text-base leading-tight truncate block w-full"
-                  style={`font-family: ${f.value}; font-weight: ${f.weight ?? 400};`}
-                >
-                  {f.label}
-                </span>
-                <span class="font-mono text-[0.62rem] opacity-70 truncate block w-full">
-                  {f.style}
-                </span>
-              </button>
+            {NEON_FONT_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => (
+              <optgroup label={cat.label} class="bg-neutral-950 text-neutral-400">
+                {NEON_FONT_OPTIONS.filter((f) => f.category === cat.id).map((f) => (
+                  <option value={f.value} class="bg-neutral-950 text-canvas">{f.label} — {f.style}</option>
+                ))}
+              </optgroup>
             ))}
-          </div>
+          </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-fontsize" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Scale
-              </label>
-              <span id="neon-val-fontsize" class="font-mono text-xs text-ink tabular-nums">84%</span>
-            </div>
-            <input id="neon-range-fontsize" type="range" min="36" max="125" value="84" class="led-slider w-full mt-2" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-tracking" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Spacing
-              </label>
-              <span id="neon-val-tracking" class="font-mono text-xs text-ink tabular-nums">2px</span>
-            </div>
-            <input id="neon-range-tracking" type="range" min="-4" max="18" value="2" class="led-slider w-full mt-2" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-lineheight" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Line Gap
-              </label>
-              <span id="neon-val-lineheight" class="font-mono text-xs text-ink tabular-nums">1.15</span>
-            </div>
-            <input id="neon-range-lineheight" type="range" min="85" max="155" value="115" class="led-slider w-full mt-2" />
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+            Alignment
+          </span>
+          <div class="grid grid-cols-3 gap-1.5">
+            {(['left', 'center', 'right'] as const).map((al) => (
+              <button
+                type="button"
+                data-neon-align={al}
+                class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer"
+              >
+                {al}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      <!-- Card 2: Tube Colors, Optics & FloRo Motion -->
-      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
-        <div class="flex items-center justify-between border-b border-border/40 pb-3">
-          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Tube Color &amp; FloRo Motion</h3>
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider">
-            <input id="neon-toggle-dualtone" type="checkbox" class="accent-ink w-4 h-4 rounded-[2px]" checked />
-            Dual-Tone Lines
-          </label>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">Primary Tube Color</span>
-            <input
-              id="neon-input-color"
-              type="color"
-              value="#FF2E93"
-              aria-label="Custom primary neon color"
-              class="w-7 h-5 rounded-[2px] border border-border cursor-pointer p-0 bg-transparent"
-            />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            {NEON_COLORS.map((c) => (
+      <!-- Font Type Filter & Live User-Text Swatches -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+            Font Preview
+          </span>
+          <div class="flex flex-wrap gap-1">
+            {NEON_FONT_CATEGORIES.map((cat) => (
               <button
                 type="button"
-                data-neon-color={c.hex}
-                class="w-7 h-7 rounded-[4px] border border-border hover:scale-110 transition-transform cursor-pointer"
-                style={`background-color: ${c.hex};`}
-                title={c.name}
-                aria-label={`Primary color ${c.name}`}
-              ></button>
+                data-neon-font-cat={cat.id}
+                class={`rounded-[4px] border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                  cat.id === 'all'
+                    ? 'led-accent-active border-transparent'
+                    : 'border-neutral-700 bg-surface-dark text-neutral-300 hover:border-canvas hover:text-canvas'
+                }`}
+              >
+                {cat.label}
+              </button>
             ))}
           </div>
         </div>
 
-        <div id="neon-secondary-color-wrap" class="flex items-center justify-between rounded-[4px] border border-border/50 px-3 py-2">
-          <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-            Line 2 Accent Color (Dual-Tone)
-          </span>
+        <div
+          id="neon-font-grid"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-[240px] overflow-y-auto pr-1"
+        >
+          {NEON_FONT_OPTIONS.map((f) => (
+            <button
+              type="button"
+              data-neon-font={f.value}
+              data-font-cat={f.category}
+              class="rounded-[4px] border border-neutral-700 bg-surface-dark text-canvas px-2.5 py-2 text-left hover:border-canvas transition-colors cursor-pointer flex flex-col justify-between gap-1 min-w-0"
+              title={`${f.label} (${f.style})`}
+            >
+              <span
+                data-neon-font-preview
+                class="text-base leading-tight truncate block w-full"
+                style={`font-family: ${f.value}; font-weight: ${f.weight ?? 400};`}
+              >
+                Good Vibes
+              </span>
+              <span class="font-mono text-[0.62rem] opacity-75 truncate block w-full">
+                {f.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-fontsize" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Scale
+            </label>
+            <span id="neon-val-fontsize" class="font-mono text-xs text-canvas tabular-nums">84%</span>
+          </div>
+          <input id="neon-range-fontsize" type="range" min="36" max="125" value="84" class="led-slider w-full mt-2" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-tracking" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Spacing
+            </label>
+            <span id="neon-val-tracking" class="font-mono text-xs text-canvas tabular-nums">2px</span>
+          </div>
+          <input id="neon-range-tracking" type="range" min="-4" max="18" value="2" class="led-slider w-full mt-2" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-lineheight" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Line Gap
+            </label>
+            <span id="neon-val-lineheight" class="font-mono text-xs text-canvas tabular-nums">1.15</span>
+          </div>
+          <input id="neon-range-lineheight" type="range" min="85" max="155" value="115" class="led-slider w-full mt-2" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Colour -->
+    <div
+      id="neon-panel-colour"
+      role="tabpanel"
+      aria-labelledby="neon-tab-colour"
+      data-neon-panel="colour"
+      class="hidden rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 md:p-6 flex flex-col gap-5"
+    >
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <span class="text-sm font-bold tracking-[0.08em] uppercase text-canvas">Tube Colour &amp; Glow</span>
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-neutral-200">
+          <input id="neon-toggle-dualtone" type="checkbox" style="accent-color: var(--led-accent, #FF2E93);" class="w-4 h-4 rounded-[2px]" checked />
+          Dual-Tone Lines
+        </label>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">Primary Tube Colour</span>
           <input
-            id="neon-input-color2"
+            id="neon-input-color"
             type="color"
-            value="#00E5FF"
-            aria-label="Secondary line neon color"
-            class="w-9 h-6 rounded-[2px] border border-border cursor-pointer p-0 bg-transparent"
+            value="#FF2E93"
+            aria-label="Custom primary neon colour"
+            class="w-8 h-6 rounded-[2px] border border-neutral-700 cursor-pointer p-0 bg-transparent"
           />
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-glow" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Glow Bloom
-              </label>
-              <span id="neon-val-glow" class="font-mono text-xs text-ink tabular-nums">78%</span>
-            </div>
-            <input id="neon-range-glow" type="range" min="0" max="100" value="78" class="led-slider w-full mt-2" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-core" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Hot Core
-              </label>
-              <span id="neon-val-core" class="font-mono text-xs text-ink tabular-nums">85%</span>
-            </div>
-            <input id="neon-range-core" type="range" min="0" max="100" value="85" class="led-slider w-full mt-2" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-thickness" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Tube Width
-              </label>
-              <span id="neon-val-thickness" class="font-mono text-xs text-ink tabular-nums">3px</span>
-            </div>
-            <input id="neon-range-thickness" type="range" min="1" max="6" value="3" class="led-slider w-full mt-2" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-          <div>
-            <label for="neon-select-anim" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-              Flow / Effect
-            </label>
-            <select
-              id="neon-select-anim"
-              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:border-ink"
-            >
-              <option value="static">Static Glow</option>
-              <option value="rainbow">FloRo RGB Rainbow</option>
-              <option value="breathe">Dimmer Breathe</option>
-              <option value="flicker">Vintage Gas Flicker</option>
-              <option value="strobe">Cyber Strobe</option>
-            </select>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label for="neon-range-speed" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-                Effect Speed
-              </label>
-              <span id="neon-val-speed" class="font-mono text-xs text-ink tabular-nums">5</span>
-            </div>
-            <input id="neon-range-speed" type="range" min="1" max="10" value="5" class="led-slider w-full mt-2" />
-          </div>
-
-          <div>
-            <label for="neon-select-jacket" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-              Off-State Jacket
-            </label>
-            <select
-              id="neon-select-jacket"
-              class="w-full rounded-[4px] border border-border bg-canvas px-3 py-2 text-sm font-medium text-ink focus:border-ink"
-            >
-              <option value="white">White Jacket</option>
-              <option value="colored">Colored Jacket</option>
-            </select>
-          </div>
+        <div class="flex flex-wrap gap-2">
+          {NEON_COLORS.map((c) => (
+            <button
+              type="button"
+              data-neon-color={c.hex}
+              class="w-8 h-8 rounded-[4px] border border-neutral-700 hover:scale-110 transition-transform cursor-pointer"
+              style={`background-color: ${c.hex};`}
+              title={c.name}
+              aria-label={`Primary colour ${c.name}`}
+            ></button>
+          ))}
         </div>
       </div>
 
-      <!-- Card 3: Acrylic Backing & Hardware -->
-      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
-        <div class="flex items-center justify-between border-b border-border/40 pb-3">
-          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Acrylic Backing &amp; Hardware</h3>
-          <span class="font-mono text-xs text-muted-ink">6MM ACRYLIC</span>
-        </div>
-
-        <div>
-          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-            Backing Cut Shape
-          </span>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-            {([
-              { id: 'none', label: 'Floating' },
-              { id: 'contour', label: 'Contour' },
-              { id: 'rectangle', label: 'Box' },
-              { id: 'pill', label: 'Pill' },
-              { id: 'arch', label: 'Arch' },
-            ] as const).map((shape) => (
-              <button
-                type="button"
-                data-neon-backing={shape.id}
-                class="rounded-[4px] border border-border px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors cursor-pointer"
-              >
-                {shape.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-            Acrylic Material Finish
-          </span>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {([
-              { id: 'clear', label: 'Clear' },
-              { id: 'black', label: 'Smoked Black' },
-              { id: 'gold-mirror', label: 'Gold Mirror' },
-              { id: 'silver-mirror', label: 'Silver Mirror' },
-            ] as const).map((mat) => (
-              <button
-                type="button"
-                data-neon-material={mat.id}
-                class="rounded-[4px] border border-border px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors cursor-pointer"
-              >
-                {mat.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-6 pt-1">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider">
-            <input id="neon-toggle-standoffs" type="checkbox" class="accent-ink w-4 h-4 rounded-[2px]" checked />
-            Wall Standoff Pins
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider">
-            <input id="neon-toggle-cord" type="checkbox" class="accent-ink w-4 h-4 rounded-[2px]" />
-            Show Power Cord
-          </label>
-        </div>
+      <div id="neon-secondary-color-wrap" class="flex items-center justify-between rounded-[4px] border border-neutral-800 bg-surface-dark px-3 py-2.5">
+        <span class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-300">
+          Line 2 Accent Colour (Dual-Tone)
+        </span>
+        <input
+          id="neon-input-color2"
+          type="color"
+          value="#00E5FF"
+          aria-label="Secondary line neon colour"
+          class="w-9 h-6 rounded-[2px] border border-neutral-700 cursor-pointer p-0 bg-transparent"
+        />
       </div>
 
-      <!-- Card 4: Room Scene & Scale Visualizer -->
-      <div class="rounded-[4px] border border-border bg-canvas p-5 md:p-6 flex flex-col gap-5">
-        <div class="flex items-center justify-between border-b border-border/40 pb-3">
-          <h3 class="text-sm font-bold tracking-[0.08em] uppercase">Room Scene &amp; Scale</h3>
-          <span class="font-mono text-xs text-muted-ink">WALL PREVIEW</span>
-        </div>
-
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
         <div>
-          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-            Wall Backdrop
-          </span>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            {([
-              { id: 'void', label: 'Void' },
-              { id: 'brick', label: 'Brick' },
-              { id: 'concrete', label: 'Concrete' },
-              { id: 'greenery', label: 'Greenery' },
-              { id: 'wood', label: 'Wood' },
-            ] as const).map((bd) => (
-              <button
-                type="button"
-                data-neon-backdrop={bd.id}
-                class="rounded-[4px] border border-border px-2 py-2 text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors cursor-pointer"
-              >
-                {bd.label}
-              </button>
-            ))}
-            <label class="rounded-[4px] border border-border px-2 py-2 text-xs font-bold uppercase tracking-wider text-center hover:border-ink transition-colors cursor-pointer">
-              + Photo
-              <input id="neon-upload-wall" type="file" accept="image/*" class="sr-only" />
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-glow" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Glow Bloom
             </label>
+            <span id="neon-val-glow" class="font-mono text-xs text-canvas tabular-nums">78%</span>
           </div>
+          <input id="neon-range-glow" type="range" min="0" max="100" value="78" class="led-slider w-full mt-2" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label for="neon-range-roomlight" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink">
-              Room Ambient Light (Daylight ↔ Night)
+            <label for="neon-range-core" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Hot Core
             </label>
-            <span id="neon-val-roomlight" class="font-mono text-xs text-ink tabular-nums">22%</span>
+            <span id="neon-val-core" class="font-mono text-xs text-canvas tabular-nums">85%</span>
+          </div>
+          <input id="neon-range-core" type="range" min="0" max="100" value="85" class="led-slider w-full mt-2" />
+        </div>
+
+        <div>
+          <label for="neon-select-jacket" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+            Off-State Jacket
+          </label>
+          <select
+            id="neon-select-jacket"
+            class="w-full rounded-[4px] border border-neutral-700 bg-surface-dark px-3 py-2 text-sm font-medium text-canvas focus:border-canvas focus:outline-none"
+          >
+            <option value="white" class="bg-neutral-950 text-canvas">White Jacket</option>
+            <option value="colored" class="bg-neutral-950 text-canvas">Coloured Jacket</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Motion -->
+    <div
+      id="neon-panel-motion"
+      role="tabpanel"
+      aria-labelledby="neon-tab-motion"
+      data-neon-panel="motion"
+      class="hidden rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 md:p-6 flex flex-col gap-5"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <div>
+          <label for="neon-select-anim" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+            Flow / Effect
+          </label>
+          <select
+            id="neon-select-anim"
+            class="w-full rounded-[4px] border border-neutral-700 bg-surface-dark px-3 py-2 text-sm font-medium text-canvas focus:border-canvas focus:outline-none"
+          >
+            <option value="static" class="bg-neutral-950 text-canvas">Static Glow</option>
+            <option value="rainbow" class="bg-neutral-950 text-canvas">RGB Rainbow</option>
+            <option value="breathe" class="bg-neutral-950 text-canvas">Dimmer Breathe</option>
+            <option value="flicker" class="bg-neutral-950 text-canvas">Vintage Gas Flicker</option>
+            <option value="strobe" class="bg-neutral-950 text-canvas">Cyber Strobe</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-speed" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Effect Speed
+            </label>
+            <span id="neon-val-speed" class="font-mono text-xs text-canvas tabular-nums">5</span>
+          </div>
+          <input id="neon-range-speed" type="range" min="1" max="10" value="5" class="led-slider w-full mt-2" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-thickness" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Tube Width
+            </label>
+            <span id="neon-val-thickness" class="font-mono text-xs text-canvas tabular-nums">3px</span>
+          </div>
+          <input id="neon-range-thickness" type="range" min="1" max="6" value="3" class="led-slider w-full mt-2" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Backing -->
+    <div
+      id="neon-panel-backing"
+      role="tabpanel"
+      aria-labelledby="neon-tab-backing"
+      data-neon-panel="backing"
+      class="hidden rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 md:p-6 flex flex-col gap-5"
+    >
+      <div>
+        <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+          Backing Cut Shape
+        </span>
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          {([
+            { id: 'none', label: 'Floating' },
+            { id: 'contour', label: 'Contour' },
+            { id: 'rectangle', label: 'Box' },
+            { id: 'pill', label: 'Pill' },
+            { id: 'arch', label: 'Arch' },
+          ] as const).map((shape) => (
+            <button
+              type="button"
+              data-neon-backing={shape.id}
+              class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer"
+            >
+              {shape.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+          Acrylic Material Finish
+        </span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {([
+            { id: 'clear', label: 'Clear' },
+            { id: 'black', label: 'Smoked Black' },
+            { id: 'gold-mirror', label: 'Gold Mirror' },
+            { id: 'silver-mirror', label: 'Silver Mirror' },
+          ] as const).map((mat) => (
+            <button
+              type="button"
+              data-neon-material={mat.id}
+              class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2.5 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer"
+            >
+              {mat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-6 pt-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-neutral-200">
+          <input id="neon-toggle-standoffs" type="checkbox" style="accent-color: var(--led-accent, #FF2E93);" class="w-4 h-4 rounded-[2px]" checked />
+          Wall Standoff Pins
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-neutral-200">
+          <input id="neon-toggle-cord" type="checkbox" style="accent-color: var(--led-accent, #FF2E93);" class="w-4 h-4 rounded-[2px]" />
+          Show Power Cord
+        </label>
+      </div>
+    </div>
+
+    <!-- Tab 5: Room -->
+    <div
+      id="neon-panel-room"
+      role="tabpanel"
+      aria-labelledby="neon-tab-room"
+      data-neon-panel="room"
+      class="hidden rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 md:p-6 flex flex-col gap-5"
+    >
+      <div>
+        <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+          Wall Backdrop
+        </span>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {([
+            { id: 'void', label: 'Void' },
+            { id: 'brick', label: 'Brick' },
+            { id: 'concrete', label: 'Concrete' },
+            { id: 'greenery', label: 'Greenery' },
+            { id: 'wood', label: 'Wood' },
+          ] as const).map((bd) => (
+            <button
+              type="button"
+              data-neon-backdrop={bd.id}
+              class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer"
+            >
+              {bd.label}
+            </button>
+          ))}
+          <label class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2 py-2 text-xs font-bold uppercase tracking-wider text-center hover:border-canvas transition-colors cursor-pointer">
+            + Photo
+            <input id="neon-upload-wall" type="file" accept="image/*" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-end">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="neon-range-roomlight" class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400">
+              Room Ambient Light
+            </label>
+            <span id="neon-val-roomlight" class="font-mono text-xs text-canvas tabular-nums">22%</span>
           </div>
           <input id="neon-range-roomlight" type="range" min="0" max="100" value="22" class="led-slider w-full mt-2" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-center">
-          <div>
-            <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-muted-ink mb-2">
-              Physical Size Tier
-            </span>
-            <div class="grid grid-cols-4 gap-2">
-              {(Object.keys(NEON_SIZE_SPECS) as Array<keyof typeof NEON_SIZE_SPECS>).map((tier) => (
-                <button
-                  type="button"
-                  data-neon-size={tier}
-                  class="rounded-[4px] border border-border px-2 py-2 text-xs font-bold uppercase tracking-wider hover:border-ink transition-colors cursor-pointer"
-                  title={NEON_SIZE_SPECS[tier].label}
-                >
-                  {tier} ({NEON_SIZE_SPECS[tier].widthIn}")
-                </button>
-              ))}
-            </div>
-          </div>
+        <button
+          id="neon-btn-day-night"
+          type="button"
+          class="rounded-[4px] border border-neutral-700 bg-surface-dark text-canvas px-4 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer shrink-0"
+        >
+          🌙 Night (20%)
+        </button>
+      </div>
 
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider pt-4 sm:pt-6">
-            <input id="neon-toggle-scaleref" type="checkbox" class="accent-ink w-4 h-4 rounded-[2px]" />
-            Sofa Scale Guide
-          </label>
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-center">
+        <div>
+          <span class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
+            Physical Size Tier
+          </span>
+          <div class="grid grid-cols-4 gap-2">
+            {(Object.keys(NEON_SIZE_SPECS) as Array<keyof typeof NEON_SIZE_SPECS>).map((tier) => (
+              <button
+                type="button"
+                data-neon-size={tier}
+                class="rounded-[4px] border border-neutral-700 bg-surface-dark text-neutral-200 px-2 py-2 text-xs font-bold uppercase tracking-wider hover:border-canvas transition-colors cursor-pointer"
+                title={NEON_SIZE_SPECS[tier].label}
+              >
+                {tier} ({NEON_SIZE_SPECS[tier].widthIn}")
+              </button>
+            ))}
+          </div>
         </div>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-neutral-200 pt-4 sm:pt-6">
+          <input id="neon-toggle-scaleref" type="checkbox" style="accent-color: var(--led-accent, #FF2E93);" class="w-4 h-4 rounded-[2px]" />
+          Sofa Scale Guide
+        </label>
       </div>
     </div>
   </div>

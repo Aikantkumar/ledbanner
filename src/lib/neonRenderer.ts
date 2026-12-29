@@ -1,9 +1,14 @@
 import { NEON_FONT_OPTIONS, type NeonBackdrop, type NeonConfig } from './neonConfig';
 
+export interface NeonSignEngineOptions {
+  fixedSize?: { width: number; height: number };
+}
+
 export class NeonSignEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private config: NeonConfig;
+  private fixedSize?: { width: number; height: number };
   private rafId: number | null = null;
   private playing = true;
   private time = 0;
@@ -14,12 +19,13 @@ export class NeonSignEngine {
   private cachedBackdropCanvas: HTMLCanvasElement | null = null;
   private signBounds = { x: 0, y: 0, w: 300, h: 120 };
 
-  constructor(canvas: HTMLCanvasElement, initialConfig: NeonConfig) {
+  constructor(canvas: HTMLCanvasElement, initialConfig: NeonConfig, options?: NeonSignEngineOptions) {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Could not initialize 2D context');
     this.ctx = context;
     this.config = { ...initialConfig };
+    this.fixedSize = options?.fixedSize;
     this.resize();
   }
 
@@ -64,6 +70,15 @@ export class NeonSignEngine {
   }
 
   public resize() {
+    if (this.fixedSize) {
+      if (this.canvas.width !== this.fixedSize.width || this.canvas.height !== this.fixedSize.height) {
+        this.canvas.width = this.fixedSize.width;
+        this.canvas.height = this.fixedSize.height;
+        this.cachedBackdropCanvas = null;
+      }
+      return;
+    }
+
     const rect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(320, Math.floor(rect.width * dpr));
@@ -274,34 +289,54 @@ export class NeonSignEngine {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // 2. Measure lines & layout
+    // 2. Measure lines & layout (with auto-fit so text never spills outside board or canvas)
     const lines = (this.config.text || 'NEON').split('\n');
     const basePx = (this.config.fontSize / 100) * Math.min(h * 0.28, w * 0.14);
-    const fontPx = Math.max(20, Math.round(basePx));
-    const lineStep = fontPx * this.config.lineHeight;
+    let fontPx = Math.max(14, Math.round(basePx));
     const fontMeta = NEON_FONT_OPTIONS.find((f) => f.value === this.config.font);
     const fontWeight = fontMeta?.weight ?? 400;
-    ctx.font = `${fontWeight} ${fontPx}px ${this.config.font}`;
     ctx.textBaseline = 'middle';
 
-    // Measure max width with letter spacing
-    const measureLine = (str: string) => {
-      const chars = Array.from(str);
-      if (!chars.length) return 0;
-      let total = 0;
-      for (let i = 0; i < chars.length; i++) {
-        total += ctx.measureText(chars[i]).width;
-        if (i < chars.length - 1) total += this.config.letterSpacing * dpr;
-      }
-      return total;
+    const measureWithSize = (px: number) => {
+      ctx.font = `${fontWeight} ${px}px ${this.config.font}`;
+      const spacing = this.config.letterSpacing * dpr * (px / Math.max(1, basePx));
+      const widths = lines.map((str) => {
+        const chars = Array.from(str);
+        if (!chars.length) return 0;
+        let total = 0;
+        for (let i = 0; i < chars.length; i++) {
+          total += ctx.measureText(chars[i]).width;
+          if (i < chars.length - 1) total += spacing;
+        }
+        return total;
+      });
+      const step = px * this.config.lineHeight;
+      const pX = px * 0.55;
+      const pY = px * 0.48;
+      const maxW = Math.max(px * 1.4, ...widths);
+      const totalH = lines.length * step;
+      return { widths, step, pX, pY, maxW, totalH, spacing };
     };
 
-    const lineWidths = lines.map(measureLine);
-    const maxLineW = Math.max(fontPx * 1.4, ...lineWidths);
-    const totalTextH = lines.length * lineStep;
+    let m = measureWithSize(fontPx);
+    const maxAllowedW = w * 0.88;
+    const maxAllowedH = h * 0.84;
+    const reqW = m.maxW + m.pX * 2;
+    const reqH = m.totalH + m.pY * 2;
+    if (reqW > maxAllowedW || reqH > maxAllowedH) {
+      const fitScale = Math.min(maxAllowedW / Math.max(1, reqW), maxAllowedH / Math.max(1, reqH));
+      fontPx = Math.max(10, Math.floor(fontPx * fitScale));
+      m = measureWithSize(fontPx);
+    }
 
-    const padX = fontPx * 0.55;
-    const padY = fontPx * 0.48;
+    const lineStep = m.step;
+    const lineWidths = m.widths;
+    const maxLineW = m.maxW;
+    const totalTextH = m.totalH;
+    const padX = m.pX;
+    const padY = m.pY;
+    const effectiveSpacing = m.spacing;
+
     const boxW = Math.min(w * 0.9, maxLineW + padX * 2);
     const boxH = Math.min(h * 0.86, totalTextH + padY * 2);
     const boxX = (w - boxW) / 2;
@@ -369,7 +404,7 @@ export class NeonSignEngine {
           const ch = chars[i];
           ctx.fillText(ch, cx, y);
           ctx.strokeText(ch, cx, y);
-          cx += ctx.measureText(ch).width + this.config.letterSpacing * dpr;
+          cx += ctx.measureText(ch).width + effectiveSpacing;
         }
       };
 

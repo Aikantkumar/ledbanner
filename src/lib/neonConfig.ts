@@ -130,20 +130,16 @@ export const NEON_COLORS = [
   { name: 'Ultra Violet', hex: '#9D00FF' },
 ];
 
-export const NEON_QUICK_SYMBOLS = [
-  '⚡',
-  '✨',
-  '❤️',
-  '🔥',
-  '🌙',
-  '☕',
-  '🍸',
-  '🎮',
-  '👑',
-  '🦋',
-  '✌️',
-  '★',
+export const NEON_EMOJI_GROUPS: { vibe: string; emojis: string[] }[] = [
+  { vibe: 'Love', emojis: ['💖', '❤️', '💍', '✨'] },
+  { vibe: 'Party', emojis: ['🎉', '🥂', '🎂', '🎵', '🍸'] },
+  { vibe: 'Cafe', emojis: ['☕', '🍕', '🌙', '🔥'] },
+  { vibe: 'Gaming', emojis: ['🎮', '👾', '⚡', '👑'] },
+  { vibe: 'Business', emojis: ['🛍️', '💅', '★'] },
+  { vibe: 'Home', emojis: ['🏡', '🦋', '✌️'] },
 ];
+
+export const NEON_QUICK_SYMBOLS = NEON_EMOJI_GROUPS.flatMap((g) => g.emojis);
 
 export const NEON_SIZE_SPECS: Record<NeonSizeTier, { label: string; widthIn: number; widthCm: number }> = {
   S: { label: 'Compact 18"', widthIn: 18, widthCm: 46 },
@@ -152,19 +148,220 @@ export const NEON_SIZE_SPECS: Record<NeonSizeTier, { label: string; widthIn: num
   XL: { label: 'Statement 48"', widthIn: 48, widthCm: 122 },
 };
 
+export type NeonPresetVibe = 'love' | 'party' | 'cafe' | 'gaming' | 'business' | 'home';
+
+export const NEON_VIBE_FILTERS: { id: 'all' | NeonPresetVibe; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'love', label: 'Love 💖' },
+  { id: 'party', label: 'Party 🎉' },
+  { id: 'cafe', label: 'Cafe ☕' },
+  { id: 'gaming', label: 'Gaming 🎮' },
+  { id: 'business', label: 'Business 🛍️' },
+  { id: 'home', label: 'Home 🏠' },
+];
+
 export interface NeonPreset {
   id: string;
   name: string;
   tag: string;
+  vibe: NeonPresetVibe;
   description: string;
   config: Partial<NeonConfig>;
 }
 
 export const NEON_PRESETS: NeonPreset[] = [
   {
+    id: 'new-year',
+    name: 'New Year',
+    tag: 'Celebration',
+    vibe: 'party',
+    description: 'Warm champagne script with a gentle celebration breathe.',
+    config: {
+      text: 'Hello 2027 🥂',
+      font: '"Yellowtail", cursive',
+      fontSize: 88,
+      color: '#FFF4D6',
+      dualTone: false,
+      animation: 'breathe',
+      animSpeed: 3,
+      backingShape: 'pill',
+      backingMaterial: 'gold-mirror',
+      backdrop: 'void',
+      roomBrightness: 16,
+      glow: 82,
+    },
+  },
+  {
+    id: 'marry-me',
+    name: 'Marry Me',
+    tag: 'Proposal',
+    vibe: 'love',
+    description: 'Electric pink signature script framed on a greenery arch.',
+    config: {
+      text: 'Marry Me? 💍',
+      font: '"Allura", cursive',
+      fontSize: 90,
+      color: '#FF2E93',
+      dualTone: false,
+      animation: 'breathe',
+      animSpeed: 3,
+      backingShape: 'arch',
+      backingMaterial: 'clear',
+      backdrop: 'greenery',
+      roomBrightness: 28,
+      glow: 84,
+    },
+  },
+  {
+    id: 'birthday',
+    name: 'Birthday',
+    tag: 'Party',
+    vibe: 'party',
+    description: 'Playful brush script with animated rainbow flow on brick.',
+    config: {
+      text: 'Happy Birthday 🎂',
+      font: '"Pacifico", cursive',
+      fontSize: 82,
+      color: '#FFE600',
+      dualTone: false,
+      animation: 'rainbow',
+      animSpeed: 5,
+      backingShape: 'contour',
+      backingMaterial: 'clear',
+      backdrop: 'brick',
+      roomBrightness: 22,
+      glow: 80,
+    },
+  },
+  {
+    id: 'open',
+    name: 'Open',
+    tag: 'Storefront',
+    vibe: 'business',
+    description: 'Crisp mint condensed display mounted on concrete.',
+    config: {
+      text: 'OPEN ✨',
+      font: '"Bebas Neue", sans-serif',
+      fontSize: 98,
+      color: '#00FF9D',
+      dualTone: false,
+      animation: 'static',
+      backingShape: 'rectangle',
+      backingMaterial: 'black',
+      backdrop: 'concrete',
+      roomBrightness: 24,
+      glow: 78,
+    },
+  },
+  {
+    id: 'game-room',
+    name: 'Game Room',
+    tag: 'Arcade',
+    vibe: 'gaming',
+    description: '8-bit pixel tube with rainbow glow on smoked black acrylic.',
+    config: {
+      text: 'GAME ON 👾',
+      font: '"Press Start 2P", monospace',
+      fontSize: 64,
+      color: '#9D00FF',
+      dualTone: false,
+      animation: 'rainbow',
+      animSpeed: 6,
+      backingShape: 'rectangle',
+      backingMaterial: 'black',
+      backdrop: 'void',
+      roomBrightness: 14,
+      glow: 88,
+    },
+  },
+  {
+    id: 'music',
+    name: 'Music',
+    tag: 'Studio',
+    vibe: 'party',
+    description: 'Ice-blue tech sans with rhythmic breathing glow.',
+    config: {
+      text: 'Feel The Beat 🎵',
+      font: '"Audiowide", sans-serif',
+      fontSize: 76,
+      color: '#00E5FF',
+      dualTone: false,
+      animation: 'breathe',
+      animSpeed: 5,
+      backingShape: 'pill',
+      backingMaterial: 'silver-mirror',
+      backdrop: 'concrete',
+      roomBrightness: 18,
+      glow: 82,
+    },
+  },
+  {
+    id: 'home',
+    name: 'Home',
+    tag: 'Living Room',
+    vibe: 'home',
+    description: 'Cozy warm-white script mounted on natural wood slats.',
+    config: {
+      text: 'Home Sweet Home 🏡',
+      font: '"Dancing Script", cursive',
+      fontSize: 78,
+      color: '#FFF4D6',
+      dualTone: false,
+      animation: 'static',
+      backingShape: 'contour',
+      backingMaterial: 'clear',
+      backdrop: 'wood',
+      roomBrightness: 30,
+      glow: 74,
+    },
+  },
+  {
+    id: 'salon',
+    name: 'Salon',
+    tag: 'Beauty',
+    vibe: 'business',
+    description: 'Hot magenta neon script on an arch backing over brick.',
+    config: {
+      text: 'Glow Up 💅',
+      font: '"Neonderthaw", cursive',
+      fontSize: 92,
+      color: '#CB009E',
+      dualTone: false,
+      animation: 'breathe',
+      animSpeed: 3,
+      backingShape: 'arch',
+      backingMaterial: 'gold-mirror',
+      backdrop: 'brick',
+      roomBrightness: 24,
+      glow: 85,
+    },
+  },
+  {
+    id: 'diner',
+    name: 'Diner',
+    tag: 'Food & Drink',
+    vibe: 'cafe',
+    description: 'Retro sunset-orange sign with subtle vintage gas flicker.',
+    config: {
+      text: 'Pizza & Chill 🍕',
+      font: '"Righteous", sans-serif',
+      fontSize: 80,
+      color: '#FF6B1A',
+      dualTone: false,
+      animation: 'flicker',
+      animSpeed: 4,
+      backingShape: 'pill',
+      backingMaterial: 'black',
+      backdrop: 'brick',
+      roomBrightness: 22,
+      glow: 78,
+    },
+  },
+  {
     id: 'wedding-arch',
     name: 'Better Together',
     tag: 'Wedding / Arch',
+    vibe: 'love',
     description: 'Warm white flowing script mounted on a lush greenery backdrop.',
     config: {
       text: 'Better\nTogether ✨',
@@ -184,6 +381,7 @@ export const NEON_PRESETS: NeonPreset[] = [
     id: 'bedroom-vibes',
     name: 'Good Vibes Only',
     tag: 'Bedroom / Dual',
+    vibe: 'home',
     description: 'Pinterest-classic dual-tone electric pink & ice blue on dark brick.',
     config: {
       text: 'Good Vibes\nOnly ⚡',
@@ -204,6 +402,7 @@ export const NEON_PRESETS: NeonPreset[] = [
     id: 'coffee-corner',
     name: 'But First, Coffee',
     tag: 'Cafe / Retro',
+    vibe: 'cafe',
     description: 'Warm sunset orange Art-Deco tube with subtle vintage flicker.',
     config: {
       text: 'BUT FIRST,\nCOFFEE ☕',
@@ -224,6 +423,7 @@ export const NEON_PRESETS: NeonPreset[] = [
     id: 'streamer-floro',
     name: 'FloRo Cyber Rig',
     tag: 'Gaming / RGB',
+    vibe: 'gaming',
     description: 'Animated FloRo RGB rainbow flow across geometric arcade tubes.',
     config: {
       text: 'LEVEL UP\nLIVE 🎮',
@@ -245,6 +445,7 @@ export const NEON_PRESETS: NeonPreset[] = [
     id: 'cocktail-lounge',
     name: 'Cocktail Hour',
     tag: 'Bar / Lounge',
+    vibe: 'party',
     description: 'Hot magenta script on gold mirror acrylic with gentle dimmer breathe.',
     config: {
       text: 'Cocktail\nHour 🍸',
@@ -265,6 +466,7 @@ export const NEON_PRESETS: NeonPreset[] = [
     id: 'studio-minimal',
     name: 'Create.',
     tag: 'Studio / Minimal',
+    vibe: 'business',
     description: 'Crisp cool-white editorial display on smoked black acrylic.',
     config: {
       text: 'CREATE ★',

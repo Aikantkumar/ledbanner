@@ -1,0 +1,254 @@
+---
+import { NEON_PRESETS, NEON_VIBE_FILTERS } from '../lib/neonConfig';
+---
+
+<!-- Neon Presets Section -->
+<section id="presets" class="bg-surface-dark text-canvas px-4 py-12 sm:px-6 md:px-12 border-t border-muted-ink/40">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-[2rem] md:text-[2.75rem] font-bold leading-[0.95] tracking-[-0.03em] text-canvas">
+          Pick a Vibe
+        </h2>
+        <p class="text-sm text-neutral-400 mt-2">
+          Click any neon scene to load it onto the stage, then customise it below.
+        </p>
+      </div>
+      <button
+        id="neon-btn-save-local"
+        type="button"
+        class="self-start md:self-auto rounded-[4px] border border-neutral-700 bg-neutral-950 text-canvas px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
+      >
+        + Save Current Sign
+      </button>
+    </div>
+
+    <!-- Vibe Filter Chips -->
+    <div class="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Filter neon presets by vibe">
+      {NEON_VIBE_FILTERS.map((filter, index) => (
+        <button
+          type="button"
+          data-neon-vibe-filter={filter.id}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+          class:list={[
+            'rounded-[4px] border px-3 py-1.5 text-[0.75rem] font-bold tracking-[0.04em] transition-colors cursor-pointer',
+            index === 0
+              ? 'led-accent-active border-transparent'
+              : 'border-neutral-700 bg-neutral-950 text-neutral-300 hover:border-canvas hover:text-canvas',
+          ]}
+        >
+          {filter.label}
+        </button>
+      ))}
+    </div>
+
+    <div id="neon-presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {NEON_PRESETS.map((preset) => (
+        <button
+          type="button"
+          data-neon-preset={preset.id}
+          data-neon-vibe={preset.vibe}
+          class="text-left rounded-[4px] border border-neutral-800 bg-neutral-950 p-4 sm:p-5 hover:border-canvas transition-colors cursor-pointer flex flex-col gap-3"
+        >
+          <canvas
+            width="720"
+            height="450"
+            aria-hidden="true"
+            data-neon-preset-preview={preset.id}
+            class="block w-full aspect-[16/10] rounded-[4px] bg-surface-dark"
+          ></canvas>
+          <div class="flex flex-col items-start">
+            <span class="inline-block rounded-[4px] bg-neutral-800 text-neutral-200 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.08em] uppercase mb-2">
+              {preset.tag}
+            </span>
+            <h3 class="text-lg font-bold tracking-tight text-canvas mb-1">{preset.name}</h3>
+            <p class="text-sm text-neutral-400 leading-relaxed">{preset.description}</p>
+          </div>
+        </button>
+      ))}
+    </div>
+
+    <!-- Saved Signs (localStorage) -->
+    <div id="neon-saved-wrap" class="hidden mt-8 pt-6 border-t border-neutral-800">
+      <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-3">
+        Your Saved Neon Signs
+      </h3>
+      <div id="neon-saved-list" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { DEFAULT_NEON_CONFIG, NEON_FONT_OPTIONS, NEON_PRESETS } from '../lib/neonConfig';
+  import { NeonSignEngine } from '../lib/neonRenderer';
+
+  const PREVIEW_SIZE = { width: 720, height: 450 };
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const touchDeviceQuery = window.matchMedia('(hover: none)');
+
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-neon-preset]'));
+  const vibeChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-neon-vibe-filter]'));
+
+  interface NeonPreviewCtrl {
+    card: HTMLButtonElement;
+    engine: NeonSignEngine;
+    fontLoaded: boolean;
+    hovered: boolean;
+    focused: boolean;
+    visibleOnTouch: boolean;
+    animating: boolean;
+  }
+
+  const controllers = new Map<HTMLButtonElement, NeonPreviewCtrl>();
+
+  function syncPreview(ctrl: NeonPreviewCtrl) {
+    if (!ctrl.fontLoaded) return;
+
+    const isHidden = ctrl.card.classList.contains('hidden');
+    const shouldAnimate =
+      !isHidden &&
+      !reducedMotionQuery.matches &&
+      (ctrl.hovered || ctrl.focused || (touchDeviceQuery.matches && ctrl.visibleOnTouch));
+
+    if (shouldAnimate) {
+      if (!ctrl.animating) {
+        ctrl.animating = true;
+        ctrl.engine.start();
+      }
+    } else {
+      if (ctrl.animating) {
+        ctrl.animating = false;
+        ctrl.engine.stop();
+      }
+      if (!isHidden) {
+        ctrl.engine.render(false);
+      }
+    }
+  }
+
+  cards.forEach((card) => {
+    const presetId = card.dataset.neonPreset;
+    const preset = NEON_PRESETS.find((p) => p.id === presetId);
+    const previewCanvas = card.querySelector<HTMLCanvasElement>('[data-neon-preset-preview]');
+    if (!preset || !previewCanvas) return;
+
+    const config = { ...DEFAULT_NEON_CONFIG, ...preset.config };
+    const engine = new NeonSignEngine(previewCanvas, config, { fixedSize: PREVIEW_SIZE });
+
+    const ctrl: NeonPreviewCtrl = {
+      card,
+      engine,
+      fontLoaded: false,
+      hovered: false,
+      focused: false,
+      visibleOnTouch: false,
+      animating: false,
+    };
+    controllers.set(card, ctrl);
+
+    const fontMeta = NEON_FONT_OPTIONS.find((f) => f.value === config.font);
+    const weight = fontMeta?.weight ?? 400;
+    const loadFont =
+      'fonts' in document
+        ? document.fonts.load(`${weight} 48px ${config.font}`, config.text).catch(() => {})
+        : Promise.resolve();
+
+    loadFont.then(() => {
+      ctrl.fontLoaded = true;
+      syncPreview(ctrl);
+    });
+
+    card.addEventListener('mouseenter', () => {
+      if (touchDeviceQuery.matches) return;
+      ctrl.hovered = true;
+      syncPreview(ctrl);
+    });
+
+    card.addEventListener('mouseleave', () => {
+      if (touchDeviceQuery.matches) return;
+      ctrl.hovered = false;
+      syncPreview(ctrl);
+    });
+
+    card.addEventListener('focus', () => {
+      ctrl.focused = true;
+      syncPreview(ctrl);
+    });
+
+    card.addEventListener('blur', () => {
+      ctrl.focused = false;
+      syncPreview(ctrl);
+    });
+  });
+
+  let observer: IntersectionObserver | null = null;
+  function setupTouchObserver() {
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    if (!touchDeviceQuery.matches || reducedMotionQuery.matches) {
+      controllers.forEach((ctrl) => {
+        ctrl.visibleOnTouch = false;
+        syncPreview(ctrl);
+      });
+      return;
+    }
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const ctrl = controllers.get(entry.target as HTMLButtonElement);
+          if (!ctrl) continue;
+          ctrl.visibleOnTouch = entry.isIntersecting && entry.intersectionRatio >= 0.6;
+          syncPreview(ctrl);
+        }
+      },
+      { threshold: [0, 0.6] }
+    );
+
+    controllers.forEach((_, card) => {
+      if (!card.classList.contains('hidden')) {
+        observer?.observe(card);
+      }
+    });
+  }
+
+  vibeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const selected = chip.dataset.neonVibeFilter || 'all';
+      vibeChips.forEach((btn) => {
+        const active = btn === chip;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('led-accent-active', active);
+        btn.classList.toggle('border-transparent', active);
+        btn.classList.toggle('border-neutral-700', !active);
+        btn.classList.toggle('bg-neutral-950', !active);
+        btn.classList.toggle('text-neutral-300', !active);
+      });
+
+      cards.forEach((card) => {
+        const match = selected === 'all' || card.dataset.neonVibe === selected;
+        card.classList.toggle('hidden', !match);
+        const ctrl = controllers.get(card);
+        if (ctrl) {
+          if (!match) {
+            ctrl.hovered = false;
+            ctrl.focused = false;
+            ctrl.visibleOnTouch = false;
+          }
+          syncPreview(ctrl);
+        }
+      });
+
+      setupTouchObserver();
+    });
+  });
+
+  setupTouchObserver();
+  touchDeviceQuery.addEventListener('change', setupTouchObserver);
+  reducedMotionQuery.addEventListener('change', () => {
+    setupTouchObserver();
+    controllers.forEach((ctrl) => syncPreview(ctrl));
+  });
+</script>
