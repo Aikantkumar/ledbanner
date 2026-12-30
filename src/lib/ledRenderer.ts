@@ -1,4 +1,5 @@
 import type { LedConfig } from './ledConfig';
+import { drawIntroFrame } from './introBanner';
 
 export interface LedMatrixEngineOptions {
   fixedSize?: { width: number; height: number };
@@ -18,6 +19,8 @@ export class LedMatrixEngine {
   private scrollOffset = 0;
   private bounceDir = 1;
   private beatLevel = 0;
+  private introEnabled = false;
+  private introTime = 0;
 
   constructor(canvas: HTMLCanvasElement, initialConfig: LedConfig, options?: LedMatrixEngineOptions) {
     this.canvas = canvas;
@@ -53,6 +56,13 @@ export class LedMatrixEngine {
 
   public setBeatLevel(level: number) {
     this.beatLevel = Math.max(0, Math.min(1, level));
+  }
+
+  public setIntro(enabled: boolean) {
+    this.introEnabled = enabled;
+    if (enabled) {
+      this.introTime = 0;
+    }
   }
 
   public resetScroll() {
@@ -102,6 +112,20 @@ export class LedMatrixEngine {
     const { width: W, height: H } = this.canvas;
     const cfg = this.config;
     const ctx = this.ctx;
+
+    // Intro animation mode: replaces normal text rendering
+    if (this.introEnabled) {
+      if (this.playing) {
+        this.introTime += dt * 1000;
+      }
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const beatBright = Math.min(1.6, 1 + this.beatLevel * 0.6);
+      ctx.save();
+      ctx.globalAlpha = beatBright;
+      drawIntroFrame(ctx, W, H, this.introTime, reducedMotion);
+      ctx.restore();
+      return;
+    }
 
     // 1. Background fill
     ctx.fillStyle = cfg.bgColor;

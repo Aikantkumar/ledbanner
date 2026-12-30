@@ -45,6 +45,16 @@ import ExportSection from '../components/ExportSection.astro';
     }
     engine.start();
 
+    // Intro animation: only when no URL banner settings (shared links show their banner)
+    const urlDecoded = decodeConfigFromUrl(window.location.search);
+    const stageWrapperEl = document.getElementById('led-stage-wrapper');
+    if (Object.keys(urlDecoded).length === 0) {
+      engine.setIntro(true);
+      stageWrapperEl?.classList.add('led-intro-glow');
+    } else {
+      stageWrapperEl?.classList.remove('led-intro-glow');
+    }
+
     // Pinned mini preview when main stage scrolls out of view
     const pinnedBtn = document.getElementById('pinned-stage-preview') as HTMLButtonElement;
     const pinnedCanvas = document.getElementById('pinned-stage-canvas') as HTMLCanvasElement;
@@ -197,6 +207,8 @@ import ExportSection from '../components/ExportSection.astro';
     }
 
     function applyPartial(patch: Partial<LedConfig>) {
+      engine.setIntro(false);
+      document.getElementById('led-stage-wrapper')?.classList.remove('led-intro-glow');
       engine.updateConfig(patch);
       syncUiFromConfig(engine.getConfig());
     }

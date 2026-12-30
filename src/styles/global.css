@@ -95,3 +95,17 @@ input[type="range"].led-slider::-moz-range-thumb {
   border-color: color-mix(in srgb, var(--led-accent-border, var(--led-accent, #CB009E)) 55%, #3B393D);
   box-shadow: 0 0 38px -8px color-mix(in srgb, var(--led-accent-border, var(--led-accent, #CB009E)) 42%, transparent);
 }
+
+@keyframes led-intro-border {
+  0%   { border-color: #00F0FF; box-shadow: 0 0 38px -8px rgba(0, 240, 255, 0.45); }
+  25%  { border-color: #8A2BE2; box-shadow: 0 0 38px -8px rgba(138, 43, 226, 0.45); }
+  50%  { border-color: #CB009E; box-shadow: 0 0 38px -8px rgba(203, 0, 158, 0.45); }
+  75%  { border-color: #FF6A00; box-shadow: 0 0 38px -8px rgba(255, 106, 0, 0.45); }
+  100% { border-color: #00F0FF; box-shadow: 0 0 38px -8px rgba(0, 240, 255, 0.45); }
+}
+
+.led-intro-glow {
+  animation: led-intro-border 7s ease-in-out infinite;
+  border-color: #00F0FF;
+  box-shadow: 0 0 38px -8px rgba(0, 240, 255, 0.45);
+}
