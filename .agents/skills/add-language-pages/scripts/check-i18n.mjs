@@ -4,13 +4,28 @@ import path from 'node:path';
 const SITE = 'https://ledbanner.com';
 const DIST = path.join(process.cwd(), 'dist');
 const requested = process.argv.slice(2);
-// Phase 1: only English is live. Later phases pass the finished locales.
 const LANGS = requested.length ? requested : ['en'];
+const DEFAULT_LANG = 'en';
 
-function pageUrl(rel) {
-  if (rel === 'index.html') return `${SITE}/`;
-  if (rel.endsWith('/index.html')) return `${SITE}/${rel.slice(0, -'index.html'.length)}`;
-  return `${SITE}/${rel.replace(/\.html$/, '/')}`;
+function langFromUrl(rel) {
+  for (const l of LANGS) {
+    if (l === DEFAULT_LANG) continue;
+    if (rel === `${l}/index.html` || rel.startsWith(`${l}/`)) return l;
+  }
+  return DEFAULT_LANG;
+}
+
+function pageUrl(rel, lang) {
+  // Always strip the source file's lang prefix, then add the target lang prefix
+  const srcLang = langFromUrl(rel);
+  let cleanRel = rel;
+  if (srcLang !== DEFAULT_LANG) {
+    cleanRel = rel.replace(new RegExp(`^${srcLang}/`), '');
+  }
+  const prefix = lang === DEFAULT_LANG ? '' : `${lang}/`;
+  if (cleanRel === 'index.html') return `${SITE}/${prefix}`;
+  if (cleanRel.endsWith('/index.html')) return `${SITE}/${prefix}${cleanRel.slice(0, -'index.html'.length)}`;
+  return `${SITE}/${prefix}${cleanRel.replace(/\.html$/, '/')}`;
 }
 
 function linkTags(html) {
@@ -48,7 +63,8 @@ walk(DIST);
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
   const rel = path.relative(DIST, file).replace(/\\/g, '/');
-  const own = pageUrl(rel);
+  const lang = langFromUrl(rel);
+  const own = pageUrl(rel, lang);
 
   const langMatch = html.match(/<html\b[^>]*\blang\s*=\s*"([^"]*)"/i);
   const htmlLang = langMatch ? langMatch[1] : null;
@@ -64,18 +80,22 @@ for (const file of htmlFiles) {
     if (hf && href) hreflangByCode[hf] = href;
   }
 
-  const expectedLang = 'en';
-  check(htmlLang === expectedLang, `${rel}: html lang="${htmlLang}, expected ${expectedLang}`);
+  // html lang must match the URL language
+  check(htmlLang === lang, `${rel}: html lang="${htmlLang}, expected ${lang}`);
+  // canonical must be self-referential
   check(canonical === own, `${rel}: canonical="${canonical}, expected ${own}`);
-  check(
-    hreflangByCode['en'] === own,
-    `${rel}: missing hreflang=en -> ${own} (got ${hreflangByCode['en']})`,
-  );
-  check(
-    hreflangByCode['x-default'] === own,
-    `${rel}: missing hreflang=x-default -> ${own} (got ${hreflangByCode['x-default']})`,
-  );
-  check(!own.includes('/en/'), `${rel}: URL must not contain /en/`);
+  // every supported language must have an hreflang alternate pointing to its own URL
+  for (const l of LANGS) {
+    const expectedHref = pageUrl(rel, l);
+    check(hreflangByCode[l] === expectedHref, `${rel}: missing hreflang=${l} -> ${expectedHref} (got ${hreflangByCode[l]})`);
+  }
+  // x-default must point to the default locale version
+  const xDefaultHref = pageUrl(rel, DEFAULT_LANG);
+  check(hreflangByCode['x-default'] === xDefaultHref, `${rel}: missing hreflang=x-default -> ${xDefaultHref} (got ${hreflangByCode['x-default']})`);
+  // default locale URLs must not contain /en/
+  if (lang === DEFAULT_LANG) {
+    check(!own.includes('/en/'), `${rel}: default-locale URL must not contain /en/`);
+  }
 }
 
 if (failed) {

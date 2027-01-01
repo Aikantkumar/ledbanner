@@ -7,7 +7,13 @@ import NeonExportSection from '../../../components/NeonExportSection.astro';
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
 import { neon as enNeon } from '../../../i18n/en/neon';
+import { neon as esNeon } from '../../../i18n/es/neon';
+import { neon as jaNeon } from '../../../i18n/ja/neon';
+import { neon as deNeon } from '../../../i18n/de/neon';
 import { common as enCommon } from '../../../i18n/en/common';
+import { common as esCommon } from '../../../i18n/es/common';
+import { common as jaCommon } from '../../../i18n/ja/common';
+import { common as deCommon } from '../../../i18n/de/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/neon/' });
 
@@ -17,8 +23,10 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const dict = enNeon;
-const common = enCommon;
+const NEON_DICTS = { en: enNeon, es: esNeon, ja: jaNeon, de: deNeon } as Record<string, typeof enNeon>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const dict = NEON_DICTS[lang] ?? enNeon;
+const common = COMMON_DICTS[lang] ?? enCommon;
 ---
 
 <Layout

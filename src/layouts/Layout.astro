@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { defaultLang, localeList, langInfo } from '../i18n/config';
-import { localizePath } from '../i18n/utils';
+import { localizePath, toBasePath } from '../i18n/utils';
 
 interface Props {
   title?: string;
@@ -45,7 +45,8 @@ const ogLocale = info.ogLocale;
     <meta property="og:locale" content={ogLocale} />
     {localeList.map((l) => {
       const alt = langInfo(l);
-      const url = `${SITE}${localizePath(path, l)}`;
+      const base = toBasePath(path, lang);
+      const url = `${SITE}${localizePath(base, l)}`;
       return (
         <>
           <link rel="alternate" hreflang={l} href={url} />

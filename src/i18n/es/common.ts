@@ -1,0 +1,76 @@
+export const common = {
+  brand: 'ledbanner.com',
+  nav: {
+    ledMatrix: 'Matriz LED',
+    neon: 'Letrero de Neón',
+    graffiti: 'Grafiti',
+    lightstick: 'Luz de Concierto',
+  },
+  fullscreen: {
+    label: 'Pantalla completa',
+    exit: 'Salir de pantalla completa (Esc)',
+    concert: 'Pantalla completa de concierto',
+  },
+  skip: {
+    presets: 'Saltar a Preajustes',
+    studio: 'Saltar a Estudio',
+  },
+  rail: {
+    stage: 'Escenario',
+    presets: 'Preajustes',
+    studio: 'Estudio',
+    export: 'Exportar y QR',
+    shortcuts: 'Atajos',
+  },
+  pinned: {
+    back: '↑ Volver',
+  },
+  btn: {
+    fullscreen: 'Pantalla completa',
+    concertFullscreen: 'Pantalla completa de concierto',
+    copyLink: 'Copiar enlace',
+    copied: '¡Copiado!',
+    resetDefaults: 'Restablecer valores predeterminados',
+    saveCurrent: 'Guardar actual',
+    play: 'Reproducir',
+    pause: 'Pausa',
+    beatSyncOff: 'Sincronía de ritmo: Apagado',
+    beatSyncOn: 'Sincronía de ritmo: Encendido',
+    micSyncOff: 'Sincronía de micrófono: Apagado',
+    micSyncOn: 'Sincronía de micrófono: Encendido',
+    powerOn: 'Luz: Encendida',
+    powerOff: 'Luz: Apagada',
+    shufflePalette: 'Mezclar paleta',
+    dayNight: 'Noche',
+  },
+  copy: {
+    play: 'Reproducir',
+    pause: 'Pausa',
+    beatSyncOn: 'Sincronía de ritmo: Encendido',
+    beatSyncOff: 'Sincronía de ritmo: Apagado',
+    copied: '¡Copiado!',
+    copyLink: 'Copiar enlace',
+    recording: 'Grabando (4s)…',
+    recordWebm: 'Grabar 4s WebM',
+    micPermission: 'Se requiere permiso de micrófono para la Sincronía de Ritmo con Audio Reactivo.',
+    webmUnsupported: 'La grabación WebM no es compatible con este navegador.',
+    savedUntitled: 'Sin título',
+    deleteTitle: 'Eliminar pancarta guardada',
+  },
+  label: {
+    screenAwake: 'Pantalla Activa',
+    liveStage: 'Escenario en vivo',
+    liveSign: 'Letrero en vivo',
+    livePiece: 'Pieza en vivo',
+  },
+  alert: {
+    micPermission: 'Se requiere permiso de micrófono para la Sincronía de Ritmo con Audio Reactivo.',
+    webmUnsupported: 'La grabación WebM no es compatible con este navegador.',
+  },
+  saved: {
+    untitled: 'Sin título',
+    delete: 'Eliminar',
+  },
+};
+
+export type CommonDict = typeof common;

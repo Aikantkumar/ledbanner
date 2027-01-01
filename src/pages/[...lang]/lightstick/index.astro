@@ -6,7 +6,13 @@ import LightstickPresetsAndExport from '../../../components/LightstickPresetsAnd
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
 import { lightstick as enLightstick } from '../../../i18n/en/lightstick';
+import { lightstick as esLightstick } from '../../../i18n/es/lightstick';
+import { lightstick as jaLightstick } from '../../../i18n/ja/lightstick';
+import { lightstick as deLightstick } from '../../../i18n/de/lightstick';
 import { common as enCommon } from '../../../i18n/en/common';
+import { common as esCommon } from '../../../i18n/es/common';
+import { common as jaCommon } from '../../../i18n/ja/common';
+import { common as deCommon } from '../../../i18n/de/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/lightstick/' });
 
@@ -16,8 +22,10 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const dict = enLightstick;
-const common = enCommon;
+const LIGHTSTICK_DICTS = { en: enLightstick, es: esLightstick, ja: jaLightstick, de: deLightstick } as Record<string, typeof enLightstick>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const dict = LIGHTSTICK_DICTS[lang] ?? enLightstick;
+const common = COMMON_DICTS[lang] ?? enCommon;
 ---
 
 <Layout

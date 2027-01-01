@@ -1,0 +1,76 @@
+export const common = {
+  brand: 'ledbanner.com',
+  nav: {
+    ledMatrix: 'LEDマトリックス',
+    neon: 'ネオンサイン',
+    graffiti: 'グラフィティ',
+    lightstick: 'ライトスティック',
+  },
+  fullscreen: {
+    label: 'フルスクリーン',
+    exit: 'フルスクリーンを終了 (Esc)',
+    concert: 'コンサート フルスクリーン',
+  },
+  skip: {
+    presets: 'プリセットへスキップ',
+    studio: 'スタジオへスキップ',
+  },
+  rail: {
+    stage: 'ステージ',
+    presets: 'プリセット',
+    studio: 'スタジオ',
+    export: 'エクスポートとQR',
+    shortcuts: 'ショートカット',
+  },
+  pinned: {
+    back: '↑ 戻る',
+  },
+  btn: {
+    fullscreen: 'フルスクリーン',
+    concertFullscreen: 'コンサート フルスクリーン',
+    copyLink: 'リンクをコピー',
+    copied: 'コピーしました!',
+    resetDefaults: 'デフォルトをリセット',
+    saveCurrent: '現在を保存',
+    play: '再生',
+    pause: '一時停止',
+    beatSyncOff: 'ビート同期: オフ',
+    beatSyncOn: 'ビート同期: オン',
+    micSyncOff: 'マイク同期: オフ',
+    micSyncOn: 'マイク同期: オン',
+    powerOn: 'ライト: オン',
+    powerOff: 'ライト: オフ',
+    shufflePalette: 'パレットをシャッフル',
+    dayNight: 'ナイト',
+  },
+  copy: {
+    play: '再生',
+    pause: '一時停止',
+    beatSyncOn: 'ビート同期: オン',
+    beatSyncOff: 'ビート同期: オフ',
+    copied: 'コピーしました!',
+    copyLink: 'リンクをコピー',
+    recording: '録画中 (4s)…',
+    recordWebm: '4s WebMを録画',
+    micPermission: 'オーディオリアクティブ ビート同期にはマイクの許可が必要です。',
+    webmUnsupported: 'このブラウザではWebM録画はサポートされていません。',
+    savedUntitled: '無題',
+    deleteTitle: '保存したバナーを削除',
+  },
+  label: {
+    screenAwake: '画面を常時表示',
+    liveStage: 'ライブ ステージ',
+    liveSign: 'ライブ サイン',
+    livePiece: 'ライブ ピース',
+  },
+  alert: {
+    micPermission: 'オーディオリアクティブ ビート同期にはマイクの許可が必要です。',
+    webmUnsupported: 'このブラウザではWebM録画はサポートされていません。',
+  },
+  saved: {
+    untitled: '無題',
+    delete: '削除',
+  },
+};
+
+export type CommonDict = typeof common;

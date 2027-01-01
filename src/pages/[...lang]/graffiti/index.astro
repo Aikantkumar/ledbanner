@@ -7,7 +7,13 @@ import GraffitiExportSection from '../../../components/GraffitiExportSection.ast
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
 import { graffiti as enGraffiti } from '../../../i18n/en/graffiti';
+import { graffiti as esGraffiti } from '../../../i18n/es/graffiti';
+import { graffiti as jaGraffiti } from '../../../i18n/ja/graffiti';
+import { graffiti as deGraffiti } from '../../../i18n/de/graffiti';
 import { common as enCommon } from '../../../i18n/en/common';
+import { common as esCommon } from '../../../i18n/es/common';
+import { common as jaCommon } from '../../../i18n/ja/common';
+import { common as deCommon } from '../../../i18n/de/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/graffiti/' });
 
@@ -17,8 +23,10 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const dict = enGraffiti;
-const common = enCommon;
+const GRAFFITI_DICTS = { en: enGraffiti, es: esGraffiti, ja: jaGraffiti, de: deGraffiti } as Record<string, typeof enGraffiti>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const dict = GRAFFITI_DICTS[lang] ?? enGraffiti;
+const common = COMMON_DICTS[lang] ?? enCommon;
 ---
 
 <Layout

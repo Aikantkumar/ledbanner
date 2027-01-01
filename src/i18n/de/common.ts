@@ -1,0 +1,76 @@
+export const common = {
+  brand: 'ledbanner.com',
+  nav: {
+    ledMatrix: 'LED Matrix',
+    neon: 'Neon Schild',
+    graffiti: 'Graffiti',
+    lightstick: 'Lightstick',
+  },
+  fullscreen: {
+    label: 'Vollbild',
+    exit: 'Vollbild beenden (Esc)',
+    concert: 'Konzert Vollbild',
+  },
+  skip: {
+    presets: 'Zu Voreinstellungen springen',
+    studio: 'Zu Studio springen',
+  },
+  rail: {
+    stage: 'Bühne',
+    presets: 'Voreinstellungen',
+    studio: 'Studio',
+    export: 'Export & QR',
+    shortcuts: 'Tastenkürzel',
+  },
+  pinned: {
+    back: '↑ Zurück',
+  },
+  btn: {
+    fullscreen: 'Vollbild',
+    concertFullscreen: 'Konzert Vollbild',
+    copyLink: 'Link kopieren',
+    copied: 'Kopiert!',
+    resetDefaults: 'Standard zurücksetzen',
+    saveCurrent: 'Aktuelle speichern',
+    play: 'Wiedergabe',
+    pause: 'Pause',
+    beatSyncOff: 'Beat-Sync: Aus',
+    beatSyncOn: 'Beat-Sync: An',
+    micSyncOff: 'Mic-Sync: Aus',
+    micSyncOn: 'Mic-Sync: An',
+    powerOn: 'Licht: An',
+    powerOff: 'Licht: Aus',
+    shufflePalette: 'Palette mischen',
+    dayNight: 'Nacht',
+  },
+  copy: {
+    play: 'Wiedergabe',
+    pause: 'Pause',
+    beatSyncOn: 'Beat-Sync: An',
+    beatSyncOff: 'Beat-Sync: Aus',
+    copied: 'Kopiert!',
+    copyLink: 'Link kopieren',
+    recording: 'Aufnahme (4s)…',
+    recordWebm: '4s WebM aufnehmen',
+    micPermission: 'Für Audio-Reaktives Beat-Sync ist Mikrofonberechtigung erforderlich.',
+    webmUnsupported: 'WebM-Aufnahme wird in diesem Browser nicht unterstützt.',
+    savedUntitled: 'Ohne Titel',
+    deleteTitle: 'Gespeichertes Banner löschen',
+  },
+  label: {
+    screenAwake: 'Bildschirm aktiv',
+    liveStage: 'Live Bühne',
+    liveSign: 'Live Schild',
+    livePiece: 'Live Stück',
+  },
+  alert: {
+    micPermission: 'Für Audio-Reaktives Beat-Sync ist Mikrofonberechtigung erforderlich.',
+    webmUnsupported: 'WebM-Aufnahme wird in diesem Browser nicht unterstützt.',
+  },
+  saved: {
+    untitled: 'Ohne Titel',
+    delete: 'Löschen',
+  },
+};
+
+export type CommonDict = typeof common;

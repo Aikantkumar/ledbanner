@@ -13,6 +13,14 @@ export function localizePath(path: string, lang: string): string {
   return `/${lang}${path}`;
 }
 
+export function toBasePath(path: string, lang: string): string {
+  if (lang === defaultLang) return path;
+  const prefix = `/${lang}/`;
+  if (path.startsWith(prefix)) return `/${path.slice(prefix.length)}`;
+  if (path === `/${lang}/`) return '/';
+  return path;
+}
+
 export interface LocalizedPageProps {
   lang: string;
   path: string;

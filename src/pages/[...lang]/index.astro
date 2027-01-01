@@ -7,7 +7,13 @@ import ExportSection from '../../components/ExportSection.astro';
 import { defaultLang } from '../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../i18n/utils';
 import { home as enHome } from '../../i18n/en/home';
+import { home as esHome } from '../../i18n/es/home';
+import { home as jaHome } from '../../i18n/ja/home';
+import { home as deHome } from '../../i18n/de/home';
 import { common as enCommon } from '../../i18n/en/common';
+import { common as esCommon } from '../../i18n/es/common';
+import { common as jaCommon } from '../../i18n/ja/common';
+import { common as deCommon } from '../../i18n/de/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/' });
 
@@ -17,8 +23,10 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const dict = enHome;
-const common = enCommon;
+const HOME_DICTS = { en: enHome, es: esHome, ja: jaHome, de: deHome } as Record<string, typeof enHome>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const dict = HOME_DICTS[lang] ?? enHome;
+const common = COMMON_DICTS[lang] ?? enCommon;
 
 const COPY = {
   play: common.copy.play,
