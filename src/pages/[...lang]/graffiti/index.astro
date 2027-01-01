@@ -6,6 +6,8 @@ import GraffitiStudio from '../../../components/GraffitiStudio.astro';
 import GraffitiExportSection from '../../../components/GraffitiExportSection.astro';
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+import { graffiti as enGraffiti } from '../../../i18n/en/graffiti';
+import { common as enCommon } from '../../../i18n/en/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/graffiti/' });
 
@@ -15,13 +17,15 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
+const dict = enGraffiti;
+const common = enCommon;
 ---
 
 <Layout
   path={path}
   lang={lang}
-  title="Graffiti Maker | Free Graffiti Generator & Graffiti Drawings Online"
-  description="Design custom graffiti text banners online with the graffiti maker. Create graffiti drawings, tags, and wildstyle pieces with 3D extrusion, drips, spray mist, and halos. Free graffiti generator online with PNG and WebM export."
+  title={dict.seo.title}
+  description={dict.seo.description}
 >
   <main>
     <GraffitiStage lang={lang} />
@@ -604,208 +608,53 @@ const { lang = defaultLang, path } = Astro.props;
   </script>
 
   <section id="graffiti-seo" class="max-w-4xl mx-auto px-6 py-20 md:py-32 text-canvas/80">
-    <h2 class="text-4xl md:text-5xl font-bold text-canvas tracking-tight mb-8">Graffiti Maker &mdash; Create Graffiti Drawings Online Free</h2>
+    <h2 class="text-4xl md:text-5xl font-bold text-canvas tracking-tight mb-8" set:html={dict.seoArticle.h2} />
 
-    <p class="text-lg md:text-xl leading-relaxed mb-8">
-      A <strong>graffiti</strong> piece is a bold, expressive form of street art that turns letters, tags, and names into vivid wall art. Whether you want a <strong>graffiti maker</strong> for designing your own tag, a <strong>graffiti generator</strong> to experiment with wildstyle and bubble letters, or <strong>graffiti drawings</strong> for a project, our free <strong>graffiti maker online</strong> tool lets you build, preview, and export high-quality graffiti art straight from your browser &mdash; no spray cans, no walls, and no cost.
-    </p>
+    <p class="text-lg md:text-xl leading-relaxed mb-8" set:html={dict.seoArticle.intro} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">What is graffiti?</h3>
-    <p class="leading-relaxed mb-6">
-      <strong>Graffiti</strong> is an urban art style that uses spray paint, markers, and bold lettering to create tags, throw-ups, pieces, and murals on walls and surfaces. From simple name tags to complex multi-layer wildstyle compositions, <strong>graffiti drawings</strong> transform plain spaces into eye-catching artwork. With our <strong>graffiti generator</strong>, you can design digital graffiti pieces in your browser &mdash; pick a font, choose fill and outline colors, add 3D extrusion, drips, spray mist, and halos, and watch your <strong>graffiti</strong> art come to life in real time.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.whatH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.what} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Graffiti maker features</h3>
-    <p class="leading-relaxed mb-6">
-      Our <strong>graffiti maker</strong> gives you full control over every layer of your design. Choose from graffiti-style fonts including bubble, wildstyle, tag, and block lettering. Adjust font size, spacing, slant, and curve to shape your letters exactly how you want. Toggle fill gradients, highlights, 3D extrusion with depth and angle control, outline keylines, outer halos, paint drips, and spray mist effects. Add street-style add-ons and choose brick, concrete, or custom wall backdrops so you can visualize your <strong>graffiti</strong> piece in a realistic setting.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.featuresH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.features} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Graffiti generator online free</h3>
-    <p class="leading-relaxed mb-6">
-      The <strong>graffiti generator online free</strong> tool runs entirely in your browser with no signup and no payment. Create unlimited <strong>graffiti drawings</strong>, test color palettes with one-click shuffles, and save your favorite pieces locally in your browser. Share your <strong>graffiti maker</strong> design through a unique URL or QR code, or export a transparent PNG cutout for stickers and merch, or a full-scene PNG for portfolios and social posts. It is the fastest way to practice <strong>graffiti</strong> lettering without buying supplies.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.onlineFreeH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.onlineFree} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Graffiti drawings use cases</h3>
-    <p class="leading-relaxed mb-6">
-      Artists use a <strong>graffiti maker</strong> to plan tags and pieces before hitting the wall, saving time and paint. Designers create <strong>graffiti drawings</strong> for album covers, streetwear graphics, posters, and event flyers. Content creators add a <strong>graffiti generator</strong> piece as an overlay to videos and streams for an urban aesthetic. Small businesses use <strong>graffiti</strong> lettering for shop windows and brand signage. Whatever your project, our <strong>graffiti maker online</strong> studio helps you visualize and refine your <strong>graffiti</strong> art before committing to a physical surface.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.usecasesH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.usecases} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Export and share your graffiti</h3>
-    <p class="leading-relaxed mb-6">
-      Every <strong>graffiti</strong> design you create can be exported as a transparent PNG cutout for digital use or a full-scene PNG wall mockup for presentations. Record a 4-second WebM loop of your animated <strong>graffiti drawings</strong> for social media, copy a shareable link to send your <strong>graffiti maker</strong> piece to friends, or download a QR code for instant mobile viewing. Your <strong>graffiti generator</strong> art travels with you wherever you share it.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.exportH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.exportP} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Start creating your graffiti today</h3>
-    <p class="leading-relaxed mb-6">
-      Whether you are looking for a <strong>graffiti maker</strong> for personal tags, a <strong>graffiti generator</strong> for design work, or free <strong>graffiti drawings</strong> to explore lettering styles, ledbanner.com puts a professional graffiti studio at your fingertips. Design your <strong>graffiti</strong> piece, preview it in real time, and export your art in seconds &mdash; all from your browser, completely free.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.startH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.start} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Graffiti styles you can create</h3>
-    <p class="leading-relaxed mb-6">
-      The <strong>graffiti maker</strong> supports several classic street-art styles so you can match the look you need. Use bubble fonts for soft, rounded <strong>graffiti drawings</strong> that pop off the wall. Choose wildstyle fonts for complex, interlocking letters that are hard to read but visually striking. Go with block or tag fonts for clean, bold <strong>graffiti</strong> lettering that works well for names and short messages. Mix and match fill colors, 3D depth, and halo thickness to give every <strong>graffiti generator</strong> piece its own personality. Whether you want a quick tag or a full multi-layer piece, the <strong>graffiti maker online free</strong> tool adapts to your style.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.stylesH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.styles} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Frequently Asked Questions About graffiti</h3>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.faqH3}</h3>
 
     <div class="space-y-6">
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">What is graffiti used for?</p>
-        <p class="leading-relaxed mb-4">
-          <strong>Graffiti</strong> is used for street art, tags, murals, brand lettering, album art, and expressive urban designs. Our <strong>graffiti maker</strong> lets you create <strong>graffiti drawings</strong> digitally before any physical painting.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I use a graffiti maker online free?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. The <strong>graffiti maker online free</strong> tool runs in your browser at no cost. Design unlimited <strong>graffiti drawings</strong>, preview them live, and export PNG or WebM files without signing up or paying.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Is there a graffiti generator with effects?</p>
-        <p class="leading-relaxed mb-4">
-          Our <strong>graffiti generator</strong> includes fill gradients, 3D extrusion, outlines, halos, drips, spray mist, and animation effects so you can build detailed <strong>graffiti</strong> pieces and see them in motion before exporting.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">How do I export my graffiti art?</p>
-        <p class="leading-relaxed mb-6">
-          Click Export Transparent PNG to save a cutout of your <strong>graffiti</strong> piece, Export Scene PNG for the full wall mockup, or Record WebM to save a looping video. You can also copy a shareable link or download a QR code for your <strong>graffiti maker online</strong> design.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Do I need to install anything to use the graffiti maker?</p>
-        <p class="leading-relaxed mb-4">
-          No installation is required. The <strong>graffiti maker</strong> runs directly in your web browser. Just open the page, type your tag or message, pick colors and effects, and your <strong>graffiti drawings</strong> preview updates instantly.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I upload my own wall as a backdrop?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. You can upload a photo of your wall to use as a custom backdrop in the <strong>graffiti generator</strong>, then adjust backdrop brightness to visualize how your <strong>graffiti</strong> piece will look on a real surface.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I share my graffiti design with others?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. Every <strong>graffiti</strong> design gets a shareable URL you can copy and send. You can also generate a QR code so anyone can open your <strong>graffiti maker</strong> design on a mobile device instantly.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Is the graffiti maker mobile-friendly?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. The <strong>graffiti generator online free</strong> tool is responsive and works on phones, tablets, and desktops. You can design and preview <strong>graffiti drawings</strong> on any device with a modern web browser.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">What file formats can I export my graffiti in?</p>
-        <p class="leading-relaxed mb-6">
-          You can export a transparent PNG cutout for stickers and merch, a full-scene PNG wall mockup for portfolios, or a 4-second WebM loop for social media. All exports are free and work directly from the browser.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I save my graffiti designs locally?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. You can save up to eight <strong>graffiti</strong> designs locally in your browser using the save button. Saved designs appear as chips you can load and edit anytime without creating an account.
-        </p>
-      </div>
+      {dict.seoArticle.faq.map((item) => (
+        <div>
+          <p class="text-lg font-bold text-canvas mb-1" set:html={item.q} />
+          <p class="leading-relaxed mb-4" set:html={item.a} />
+        </div>
+      ))}
     </div>
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What is graffiti used for?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Graffiti is used for street art, tags, murals, brand lettering, album art, and expressive urban designs. Our graffiti maker lets you create graffiti drawings digitally before any physical painting."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I use a graffiti maker online free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The graffiti maker online free tool runs in your browser at no cost. Design unlimited graffiti drawings, preview them live, and export PNG or WebM files without signing up or paying."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is there a graffiti generator with effects?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Our graffiti generator includes fill gradients, 3D extrusion, outlines, halos, drips, spray mist, and animation effects so you can build detailed graffiti pieces and see them in motion before exporting."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I export my graffiti art?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Click Export Transparent PNG to save a cutout of your graffiti piece, Export Scene PNG for the full wall mockup, or Record WebM to save a looping video. You can also copy a shareable link or download a QR code for your graffiti maker online design."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need to install anything to use the graffiti maker?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No installation is required. The graffiti maker runs directly in your web browser. Just open the page, type your tag or message, pick colors and effects, and your graffiti drawings preview updates instantly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I upload my own wall as a backdrop?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can upload a photo of your wall to use as a custom backdrop in the graffiti generator, then adjust backdrop brightness to visualize how your graffiti piece will look on a real surface."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I share my graffiti design with others?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Every graffiti design gets a shareable URL you can copy and send. You can also generate a QR code so anyone can open your graffiti maker design on a mobile device instantly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is the graffiti maker mobile-friendly?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The graffiti generator online free tool is responsive and works on phones, tablets, and desktops. You can design and preview graffiti drawings on any device with a modern web browser."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What file formats can I export my graffiti in?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "You can export a transparent PNG cutout for stickers and merch, a full-scene PNG wall mockup for portfolios, or a 4-second WebM loop for social media. All exports are free and work directly from the browser."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I save my graffiti designs locally?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can save up to eight graffiti designs locally in your browser using the save button. Saved designs appear as chips you can load and edit anytime without creating an account."
-            }
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": dict.seoArticle.faq.map((item) => ({
+        "@type": "Question",
+        "name": item.q.replace(/<[^>]*>/g, ''),
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": item.a.replace(/<[^>]*>/g, ''),
+        },
+      })),
+    })} />
   </section>
 </Layout>

@@ -5,6 +5,8 @@ import LightstickStudio from '../../../components/LightstickStudio.astro';
 import LightstickPresetsAndExport from '../../../components/LightstickPresetsAndExport.astro';
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+import { lightstick as enLightstick } from '../../../i18n/en/lightstick';
+import { common as enCommon } from '../../../i18n/en/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/lightstick/' });
 
@@ -14,13 +16,15 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
+const dict = enLightstick;
+const common = enCommon;
 ---
 
 <Layout
   path={path}
   lang={lang}
-  title="Digital Concert Lightstick & Glow Banner — Blinking Modes & BPM Sync | ledbanner.com"
-  description="Turn your screen into a glowing concert lightstick with 8 blinking modes, custom shapes, core emblems, tap-tempo BPM, mic beat sync, fullscreen wake lock, and WebM export."
+  title={dict.seo.title}
+  description={dict.seo.description}
 >
   <main>
     <LightstickStage lang={lang} />

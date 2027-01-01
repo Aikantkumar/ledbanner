@@ -6,6 +6,8 @@ import NeonStudio from '../../../components/NeonStudio.astro';
 import NeonExportSection from '../../../components/NeonExportSection.astro';
 import { defaultLang } from '../../../i18n/config';
 import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+import { neon as enNeon } from '../../../i18n/en/neon';
+import { common as enCommon } from '../../../i18n/en/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/neon/' });
 
@@ -15,13 +17,15 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
+const dict = enNeon;
+const common = enCommon;
 ---
 
 <Layout
   path={path}
   lang={lang}
-  title="Neon Sign Maker | Custom Neon Sign Generator & DIY LED Neon Signs"
-  description="Create custom neon signs online with the neon sign maker. Design DIY neon signs, LED neon sign layouts, and glowing custom neon sign displays. Real-time preview, multi-line text, glass and LED Neon Flex tubes, backing shapes, and PNG/WebM export."
+  title={dict.seo.title}
+  description={dict.seo.description}
 >
   <main>
     <NeonStage lang={lang} />
@@ -717,203 +721,50 @@ const { lang = defaultLang, path } = Astro.props;
   </script>
 
   <section id="neon-sign-seo" class="max-w-4xl mx-auto px-6 py-20 md:py-32 text-canvas/80">
-    <h2 class="text-4xl md:text-5xl font-bold text-canvas tracking-tight mb-8">Neon Sign Maker &mdash; Design Custom Neon Signs Online</h2>
+    <h2 class="text-4xl md:text-5xl font-bold text-canvas tracking-tight mb-8" set:html={dict.seoArticle.h2} />
 
-    <p class="text-lg md:text-xl leading-relaxed mb-8">
-      A <strong>neon sign</strong> is a glowing display made from gas-filled glass tubes or modern LED neon flex that lights up text, logos, and artwork in vivid color. Whether you want a <strong>custom neon sign</strong> for your business, a <strong>diy neon sign</strong> project for your home, or a bright <strong>led neon sign</strong> for an event, our <strong>neon sign maker</strong> lets you design, preview, and export high-quality neon sign graphics straight from your browser &mdash; no glass bending, no wiring, and no sign shop required.
-    </p>
+    <p class="text-lg md:text-xl leading-relaxed mb-8" set:html={dict.seoArticle.intro} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">What is a neon sign?</h3>
-    <p class="leading-relaxed mb-6">
-      A <strong>neon sign</strong> works by running electricity through sealed glass tubes filled with neon or argon gas, producing the classic bright glow associated with storefronts, bars, theaters, and city skylines. Modern <strong>led neon sign</strong> designs replicate that look using flexible LED neon tubing that is safer, cooler, and easier to install. With our <strong>neon sign generator</strong>, you can build a digital version of any <strong>neon sign</strong> concept &mdash; choose your colors, adjust the glow intensity, pick a backing material, and see your <strong>custom neon sign</strong> come to life in real time.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.whatH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.what} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Neon sign maker features</h3>
-    <p class="leading-relaxed mb-6">
-      Our <strong>neon sign maker</strong> gives you complete control over every element of your design. Choose from neon-style fonts, script typefaces, and bold display lettering. Adjust the tube thickness, core intensity, glow spread, and dual-tone color effects to match the exact look of a real <strong>led neon sign</strong>. Select from acrylic backing shapes, contour cuts, and clear backings, then add standoffs, power cords, and room-scale references so you can visualize how your <strong>custom neon sign</strong> will look on a wall. The audio-reactive beat sync option makes your <strong>neon sign</strong> pulse to music, turning it into a live visualizer for parties and events.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.featuresH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.features} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">DIY neon sign projects made easy</h3>
-    <p class="leading-relaxed mb-6">
-      Planning a <strong>diy neon sign</strong> installation can be tricky without seeing the final result first. Our <strong>neon sign generator</strong> lets you mock up your <strong>diy neon sign</strong> design digitally before you buy materials or start building. Upload a photo of your wall as a custom backdrop, toggle the room brightness slider, and add a scale reference object to check proportions. Once your <strong>led neon sign</strong> layout looks perfect, export a transparent PNG cutout for sign fabrication, or record a WebM loop to share your design with collaborators. It is the fastest way to plan a <strong>diy neon sign</strong> from concept to completion.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.diyH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.diy} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Custom neon sign use cases</h3>
-    <p class="leading-relaxed mb-6">
-      Businesses use a <strong>custom neon sign</strong> for logos, shop names, open signs, and promotional window displays that draw attention day and night. Event planners order <strong>led neon sign</strong> backdrops for weddings, product launches, and photo booths. Content creators add a glowing <strong>neon sign</strong> overlay to streams and videos for a nightlife aesthetic. Home decorators design <strong>diy neon sign</strong> pieces for bedrooms, gaming rooms, and home bars. Whatever your project, our <strong>neon sign maker</strong> helps you visualize and refine your <strong>custom neon sign</strong> before committing to production.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.usecasesH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.usecases} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Neon sign generator animation and export</h3>
-    <p class="leading-relaxed mb-6">
-      The <strong>neon sign generator</strong> animates your design with flicker, pulse, wave, and static effects so you can preview how a real <strong>neon sign</strong> behaves when powered on. Adjust animation speed, pick a tube jacket material, and fine-tune the color temperature from warm pink to cool blue. Export your finished <strong>led neon sign</strong> as a transparent PNG for sign makers, a full-scene PNG for presentations, or a 4-second WebM loop for social media. You can also copy a shareable URL or generate a QR code to send your <strong>custom neon sign</strong> design to clients and friends.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.animationH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.animation} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Start building your neon sign today</h3>
-    <p class="leading-relaxed mb-6">
-      Whether you are searching for a <strong>neon sign maker</strong> for business signage, a <strong>neon sign generator</strong> for event decor, or a <strong>diy neon sign</strong> planner for your next home project, ledbanner.com puts a professional neon sign studio at your fingertips. Design your <strong>custom neon sign</strong>, preview the glow in real time, and export your <strong>led neon sign</strong> in seconds &mdash; all from your browser, completely free.
-    </p>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.startH3}</h3>
+    <p class="leading-relaxed mb-6" set:html={dict.seoArticle.start} />
 
-    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">Frequently Asked Questions About neon sign</h3>
+    <h3 class="text-2xl md:text-3xl font-bold text-canvas mt-12 mb-4">{dict.seoArticle.faqH3}</h3>
 
     <div class="space-y-6">
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">What is a neon sign used for?</p>
-        <p class="leading-relaxed mb-4">
-          A <strong>neon sign</strong> is used to display business names, logos, quotes, and announcements in bright glowing color. Our <strong>neon sign maker</strong> lets you design a <strong>custom neon sign</strong> or <strong>led neon sign</strong> online before any physical fabrication.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I make a diy neon sign online for free?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. The <strong>neon sign generator</strong> runs entirely in your browser and is free to use. Design unlimited <strong>diy neon sign</strong> layouts, preview them live, and export PNG or WebM files at no cost.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Is there a neon sign maker with animation?</p>
-        <p class="leading-relaxed mb-4">
-          Our <strong>neon sign maker</strong> includes flicker, pulse, and wave animations so you can see how your <strong>neon sign</strong> will look when powered on. You can adjust speed and export animated WebM loops of your <strong>led neon sign</strong> design.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">How do I export my custom neon sign?</p>
-        <p class="leading-relaxed mb-6">
-          Click Export Transparent PNG to save a cutout of your <strong>custom neon sign</strong>, Export Scene PNG for the full mockup, or Record WebM to save a looping video. You can also copy a shareable link or download a QR code for your <strong>neon sign</strong> design.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Do I need to install anything to use the neon sign generator?</p>
-        <p class="leading-relaxed mb-4">
-          No installation is required. The <strong>neon sign maker</strong> runs directly in your web browser. Just open the page, type your text, pick colors and backing, and your <strong>custom neon sign</strong> preview updates instantly.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I upload my own wall as a backdrop?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. You can upload a photo of your wall to use as a custom backdrop in the <strong>neon sign generator</strong>, then toggle room brightness and add a scale reference to visualize how your <strong>led neon sign</strong> will look in your space.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I share my neon sign design with others?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. Every <strong>custom neon sign</strong> design gets a shareable URL you can copy and send. You can also generate a QR code so anyone can open your <strong>neon sign</strong> design on a mobile device instantly.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Is the neon sign maker mobile-friendly?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. The <strong>neon sign generator</strong> is responsive and works on phones, tablets, and desktops. You can design and preview a <strong>led neon sign</strong> on any device with a modern web browser.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">What file formats can I export my neon sign in?</p>
-        <p class="leading-relaxed mb-6">
-          You can export a transparent PNG cutout for sign fabrication, a full-scene PNG mockup for presentations, or a 4-second WebM loop for social media. All exports are free and work directly from the browser.
-        </p>
-      </div>
-
-      <div>
-        <p class="text-lg font-bold text-canvas mb-1">Can I save my neon sign designs locally?</p>
-        <p class="leading-relaxed mb-4">
-          Yes. You can save up to eight <strong>neon sign</strong> designs locally in your browser using the save button. Saved designs appear as chips you can load and edit anytime without creating an account.
-        </p>
-      </div>
+      {dict.seoArticle.faq.map((item) => (
+        <div>
+          <p class="text-lg font-bold text-canvas mb-1" set:html={item.q} />
+          <p class="leading-relaxed mb-4" set:html={item.a} />
+        </div>
+      ))}
     </div>
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What is a neon sign used for?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A neon sign is used to display business names, logos, quotes, and announcements in bright glowing color. Our neon sign maker lets you design a custom neon sign or led neon sign online before any physical fabrication."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I make a diy neon sign online for free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The neon sign generator runs entirely in your browser and is free to use. Design unlimited diy neon sign layouts, preview them live, and export PNG or WebM files at no cost."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is there a neon sign maker with animation?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Our neon sign maker includes flicker, pulse, and wave animations so you can see how your neon sign will look when powered on. You can adjust speed and export animated WebM loops of your led neon sign design."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I export my custom neon sign?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Click Export Transparent PNG to save a cutout of your custom neon sign, Export Scene PNG for the full mockup, or Record WebM to save a looping video. You can also copy a shareable link or download a QR code for your neon sign design."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need to install anything to use the neon sign generator?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No installation is required. The neon sign maker runs directly in your web browser. Just open the page, type your text, pick colors and backing, and your custom neon sign preview updates instantly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I upload my own wall as a backdrop?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can upload a photo of your wall to use as a custom backdrop in the neon sign generator, then toggle room brightness and add a scale reference to visualize how your led neon sign will look in your space."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I share my neon sign design with others?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Every custom neon sign design gets a shareable URL you can copy and send. You can also generate a QR code so anyone can open your neon sign design on a mobile device instantly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is the neon sign maker mobile-friendly?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The neon sign generator is responsive and works on phones, tablets, and desktops. You can design and preview a led neon sign on any device with a modern web browser."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What file formats can I export my neon sign in?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "You can export a transparent PNG cutout for sign fabrication, a full-scene PNG mockup for presentations, or a 4-second WebM loop for social media. All exports are free and work directly from the browser."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I save my neon sign designs locally?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can save up to eight neon sign designs locally in your browser using the save button. Saved designs appear as chips you can load and edit anytime without creating an account."
-            }
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": dict.seoArticle.faq.map((item) => ({
+        "@type": "Question",
+        "name": item.q.replace(/<[^>]*>/g, ''),
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": item.a.replace(/<[^>]*>/g, ''),
+        },
+      })),
+    })} />
   </section>
 </Layout>
