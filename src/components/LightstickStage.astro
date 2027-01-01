@@ -1,4 +1,12 @@
 ---
+import { defaultLang } from '../i18n/config';
+import { localizePath } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLang } = Astro.props;
 ---
 
 <section id="stage" class="bg-surface-dark text-canvas min-h-[88vh] flex flex-col justify-between px-6 py-8 md:px-12 md:py-10">
@@ -12,7 +20,7 @@
   <!-- Top utility bar -->
   <header class="flex items-center justify-between gap-4">
     <div class="flex items-center gap-6">
-      <a href="/" class="inline-flex items-center gap-2.5 text-canvas no-underline group">
+      <a href={localizePath('/', lang)} class="inline-flex items-center gap-2.5 text-canvas no-underline group">
         <span class="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent-magenta"></span>
         <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
       </a>
@@ -20,25 +28,25 @@
       <!-- Mode Switcher -->
       <nav aria-label="Tool Switcher" class="hidden sm:flex items-center gap-1 rounded-[4px] border border-muted-ink p-0.5">
         <a
-          href="/"
+          href={localizePath('/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           LED Matrix
         </a>
         <a
-          href="/neon"
+          href={localizePath('/neon/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           Neon Sign
         </a>
         <a
-          href="/graffiti"
+          href={localizePath('/graffiti/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           Graffiti
         </a>
         <a
-          href="/lightstick"
+          href={localizePath('/lightstick/', lang)}
           aria-current="page"
           class="rounded-[2px] bg-canvas text-ink px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase"
         >
@@ -49,9 +57,9 @@
 
     <!-- Mobile nav links -->
     <nav aria-label="Primary" class="flex lg:hidden items-center gap-3 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border">
-      <a href="/" class="text-canvas underline underline-offset-4">Matrix</a>
-      <a href="/neon" class="text-canvas underline underline-offset-4">Neon</a>
-      <a href="/graffiti" class="text-canvas underline underline-offset-4">Graffiti</a>
+      <a href={localizePath('/', lang)} class="text-canvas underline underline-offset-4">Matrix</a>
+      <a href={localizePath('/neon/', lang)} class="text-canvas underline underline-offset-4">Neon</a>
+      <a href={localizePath('/graffiti/', lang)} class="text-canvas underline underline-offset-4">Graffiti</a>
       <a href="#studio" class="hover:text-canvas transition-colors">Studio</a>
     </nav>
 

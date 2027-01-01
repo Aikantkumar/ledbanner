@@ -1,16 +1,29 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import LightstickStage from '../components/LightstickStage.astro';
-import LightstickStudio from '../components/LightstickStudio.astro';
-import LightstickPresetsAndExport from '../components/LightstickPresetsAndExport.astro';
+import Layout from '../../../layouts/Layout.astro';
+import LightstickStage from '../../../components/LightstickStage.astro';
+import LightstickStudio from '../../../components/LightstickStudio.astro';
+import LightstickPresetsAndExport from '../../../components/LightstickPresetsAndExport.astro';
+import { defaultLang } from '../../../i18n/config';
+import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+
+export const getStaticPaths = () => buildPaths({ basePath: '/lightstick/' });
+
+interface Props {
+  lang: string;
+  path: string;
+}
+
+const { lang = defaultLang, path } = Astro.props;
 ---
 
 <Layout
+  path={path}
+  lang={lang}
   title="Digital Concert Lightstick & Glow Banner — Blinking Modes & BPM Sync | ledbanner.com"
   description="Turn your screen into a glowing concert lightstick with 8 blinking modes, custom shapes, core emblems, tap-tempo BPM, mic beat sync, fullscreen wake lock, and WebM export."
 >
   <main>
-    <LightstickStage />
+    <LightstickStage lang={lang} />
     <LightstickStudio />
     <LightstickPresetsAndExport />
   </main>
@@ -27,8 +40,8 @@ import LightstickPresetsAndExport from '../components/LightstickPresetsAndExport
       type LightstickConfig,
       type LightstickHandleStyle,
       type LightstickShape,
-    } from '../lib/lightstickConfig';
-    import { LightstickEngine } from '../lib/lightstickRenderer';
+    } from '../../../lib/lightstickConfig';
+    import { LightstickEngine } from '../../../lib/lightstickRenderer';
 
     const STORAGE_KEY = 'ledbanner_lightstick_saved_v1';
 

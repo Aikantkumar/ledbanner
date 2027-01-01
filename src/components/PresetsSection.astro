@@ -1,5 +1,21 @@
 ---
+import { CommonDict } from '../i18n/en/common';
+import { HomeDict } from '../i18n/en/home';
+import { defaultLang } from '../i18n/config';
 import { PRESETS, VIBE_FILTERS } from '../lib/ledConfig';
+
+interface Props {
+  lang?: string;
+  dict: HomeDict;
+  common: CommonDict;
+}
+
+const { lang = defaultLang, dict, common } = Astro.props;
+
+const presetById = Object.fromEntries(
+  PRESETS.map((p) => [p.id, dict.presetsById[p.id]]),
+);
+const vibeLabel = (id: string) => dict.vibe[id as keyof typeof dict.vibe];
 ---
 
 <!-- Presets Section -->
@@ -8,10 +24,10 @@ import { PRESETS, VIBE_FILTERS } from '../lib/ledConfig';
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
       <div>
         <h2 class="text-[2rem] md:text-[2.75rem] font-bold leading-[0.95] tracking-[-0.03em] text-canvas">
-          Pick a Vibe
+          {dict.presets.h2}
         </h2>
         <p class="text-sm text-neutral-400 mt-2">
-          Click any scene to load it onto the stage, then customise it below.
+          {dict.presets.p}
         </p>
       </div>
       <button
@@ -19,12 +35,12 @@ import { PRESETS, VIBE_FILTERS } from '../lib/ledConfig';
         type="button"
         class="self-start md:self-auto rounded-[4px] border border-neutral-700 bg-neutral-950 text-canvas px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
       >
-        + Save Current Banner
+        {dict.presets.save}
       </button>
     </div>
 
     <!-- Vibe Filter Chips -->
-    <div class="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label="Filter presets by vibe">
+    <div class="flex flex-wrap items-center gap-2 mb-6" role="group" aria-label={dict.presets.ariaLabel}>
       {VIBE_FILTERS.map((filter, index) => (
         <button
           type="button"
@@ -37,42 +53,45 @@ import { PRESETS, VIBE_FILTERS } from '../lib/ledConfig';
               : 'border-neutral-700 bg-neutral-950 text-neutral-300 hover:border-canvas hover:text-canvas',
           ]}
         >
-          {filter.label}
+          {vibeLabel(filter.id)}
         </button>
       ))}
     </div>
 
     <!-- Preset Cards Grid -->
     <div id="presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {PRESETS.map((preset) => (
-        <button
-          type="button"
-          data-preset-id={preset.id}
-          data-preset-vibe={preset.vibe}
-          class="preset-card text-left rounded-[4px] border border-neutral-800 bg-neutral-950 p-4 sm:p-5 hover:border-canvas transition-colors cursor-pointer flex flex-col gap-3"
-        >
-          <canvas
-            width="720"
-            height="240"
-            aria-hidden="true"
-            data-preset-preview={preset.id}
-            class="block w-full aspect-[3/1] rounded-[4px] bg-surface-dark"
-          ></canvas>
-          <div class="flex flex-col items-start">
-            <span class="inline-block rounded-[4px] bg-neutral-800 text-neutral-200 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.08em] uppercase mb-2">
-              {preset.tag}
-            </span>
-            <h3 class="text-lg font-bold tracking-tight text-canvas mb-1">{preset.name}</h3>
-            <p class="text-sm text-neutral-400 leading-relaxed">{preset.description}</p>
-          </div>
-        </button>
-      ))}
+      {PRESETS.map((preset) => {
+        const localized = presetById[preset.id];
+        return (
+          <button
+            type="button"
+            data-preset-id={preset.id}
+            data-preset-vibe={preset.vibe}
+            class="preset-card text-left rounded-[4px] border border-neutral-800 bg-neutral-950 p-4 sm:p-5 hover:border-canvas transition-colors cursor-pointer flex flex-col gap-3"
+          >
+            <canvas
+              width="720"
+              height="240"
+              aria-hidden="true"
+              data-preset-preview={preset.id}
+              class="block w-full aspect-[3/1] rounded-[4px] bg-surface-dark"
+            ></canvas>
+            <div class="flex flex-col items-start">
+              <span class="inline-block rounded-[4px] bg-neutral-800 text-neutral-200 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.08em] uppercase mb-2">
+                {localized.tag}
+              </span>
+              <h3 class="text-lg font-bold tracking-tight text-canvas mb-1">{localized.name}</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed">{localized.description}</p>
+            </div>
+          </button>
+        );
+      })}
     </div>
 
     <!-- Saved Banners (localStorage) -->
     <div id="saved-banners-wrap" class="hidden mt-8 pt-6 border-t border-neutral-800">
       <h3 class="text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-3">
-        Your Saved Banners
+        {dict.presets.savedTitle}
       </h3>
       <div id="saved-banners-list" class="flex flex-wrap gap-2"></div>
     </div>

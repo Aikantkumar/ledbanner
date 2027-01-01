@@ -1,17 +1,30 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import GraffitiStage from '../components/GraffitiStage.astro';
-import GraffitiPresetsSection from '../components/GraffitiPresetsSection.astro';
-import GraffitiStudio from '../components/GraffitiStudio.astro';
-import GraffitiExportSection from '../components/GraffitiExportSection.astro';
+import Layout from '../../../layouts/Layout.astro';
+import GraffitiStage from '../../../components/GraffitiStage.astro';
+import GraffitiPresetsSection from '../../../components/GraffitiPresetsSection.astro';
+import GraffitiStudio from '../../../components/GraffitiStudio.astro';
+import GraffitiExportSection from '../../../components/GraffitiExportSection.astro';
+import { defaultLang } from '../../../i18n/config';
+import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+
+export const getStaticPaths = () => buildPaths({ basePath: '/graffiti/' });
+
+interface Props {
+  lang: string;
+  path: string;
+}
+
+const { lang = defaultLang, path } = Astro.props;
 ---
 
 <Layout
+  path={path}
+  lang={lang}
   title="Graffiti Maker | Free Graffiti Generator & Graffiti Drawings Online"
   description="Design custom graffiti text banners online with the graffiti maker. Create graffiti drawings, tags, and wildstyle pieces with 3D extrusion, drips, spray mist, and halos. Free graffiti generator online with PNG and WebM export."
 >
   <main>
-    <GraffitiStage />
+    <GraffitiStage lang={lang} />
     <GraffitiPresetsSection />
     <GraffitiStudio />
     <GraffitiExportSection />
@@ -32,8 +45,8 @@ import GraffitiExportSection from '../components/GraffitiExportSection.astro';
       type GraffitiBackdrop,
       type GraffitiConfig,
       type GraffitiFillMode,
-    } from '../lib/graffitiConfig';
-    import { GraffitiEngine } from '../lib/graffitiRenderer';
+    } from '../../../lib/graffitiConfig';
+    import { GraffitiEngine } from '../../../lib/graffitiRenderer';
 
     const STORAGE_KEY = 'ledbanner_graffiti_saved_v1';
 

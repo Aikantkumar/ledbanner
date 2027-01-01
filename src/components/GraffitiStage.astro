@@ -1,4 +1,12 @@
 ---
+import { defaultLang } from '../i18n/config';
+import { localizePath } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLang } = Astro.props;
 ---
 
 <section
@@ -16,7 +24,7 @@
   <header class="flex items-center justify-between gap-2 sm:gap-4">
     <div class="flex items-center gap-4 md:gap-6 min-w-0">
       <a
-        href="/"
+        href={localizePath('/', lang)}
         class="inline-flex items-center gap-2 text-canvas no-underline group shrink-0"
       >
         <span
@@ -34,26 +42,26 @@
         class="hidden sm:flex items-center gap-1 rounded-[4px] border border-muted-ink p-0.5"
       >
         <a
-          href="/"
+          href={localizePath('/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           LED Matrix
         </a>
         <a
-          href="/neon"
+          href={localizePath('/neon/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           Neon Sign
         </a>
         <a
-          href="/graffiti"
+          href={localizePath('/graffiti/', lang)}
           aria-current="page"
           class="rounded-[2px] bg-canvas text-ink px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase"
         >
           Graffiti
         </a>
         <a
-          href="/lightstick"
+          href={localizePath('/lightstick/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
           Lightstick
@@ -66,13 +74,13 @@
       aria-label="Primary"
       class="flex sm:hidden items-center gap-2.5 text-[0.7rem] font-bold tracking-[0.06em] uppercase text-border shrink-0"
     >
-      <a href="/" class="text-canvas underline underline-offset-4">
+      <a href={localizePath('/', lang)} class="text-canvas underline underline-offset-4">
         Matrix
       </a>
-      <a href="/neon" class="text-canvas underline underline-offset-4">
+      <a href={localizePath('/neon/', lang)} class="text-canvas underline underline-offset-4">
         Neon
       </a>
-      <a href="/lightstick" class="text-canvas underline underline-offset-4">
+      <a href={localizePath('/lightstick/', lang)} class="text-canvas underline underline-offset-4">
         Stick
       </a>
     </nav>

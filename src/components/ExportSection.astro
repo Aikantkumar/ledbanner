@@ -1,4 +1,16 @@
 ---
+import { CommonDict } from '../i18n/en/common';
+import { HomeDict } from '../i18n/en/home';
+import { defaultLang } from '../i18n/config';
+
+interface Props {
+  lang?: string;
+  dict: HomeDict;
+  common: CommonDict;
+}
+
+const { lang = defaultLang, dict, common } = Astro.props;
+const e = dict.export;
 ---
 
 <!-- Export & QR Instant Share -->
@@ -6,7 +18,7 @@
   <div class="max-w-6xl mx-auto">
     <div class="mb-8">
       <h2 class="text-[2rem] md:text-[2.75rem] font-bold leading-[0.95] tracking-[-0.03em] text-canvas">
-        Download, Record, or Share via QR
+        {e.h2}
       </h2>
     </div>
 
@@ -16,35 +28,31 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="rounded-[4px] border border-neutral-800 bg-surface-dark p-4 flex flex-col justify-between gap-4">
             <div>
-              <span class="font-mono text-xs text-neutral-400 uppercase">Image</span>
-              <h3 class="text-lg font-bold mt-1 text-canvas">Export PNG Snapshot</h3>
-              <p class="text-sm text-neutral-400 mt-1">
-                High-resolution capture of the current LED banner for thumbnails or decals.
-              </p>
+              <span class="font-mono text-xs text-neutral-400 uppercase">{e.png.label}</span>
+              <h3 class="text-lg font-bold mt-1 text-canvas">{e.png.title}</h3>
+              <p class="text-sm text-neutral-400 mt-1">{e.png.desc}</p>
             </div>
             <button
               id="btn-export-png"
               type="button"
               class="led-accent-active rounded-[4px] px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-opacity hover:opacity-90 cursor-pointer"
             >
-              Download PNG
+              {e.png.btn}
             </button>
           </div>
 
           <div class="rounded-[4px] border border-neutral-800 bg-surface-dark p-4 flex flex-col justify-between gap-4">
             <div>
-              <span class="font-mono text-xs text-neutral-400 uppercase">Video Clip</span>
-              <h3 class="text-lg font-bold mt-1 text-canvas">Record WebM Video</h3>
-              <p class="text-sm text-neutral-400 mt-1">
-                Captures a 4-second looping WebM directly from the canvas for OBS, TikTok, or Reels.
-              </p>
+              <span class="font-mono text-xs text-neutral-400 uppercase">{e.webm.label}</span>
+              <h3 class="text-lg font-bold mt-1 text-canvas">{e.webm.title}</h3>
+              <p class="text-sm text-neutral-400 mt-1">{e.webm.desc}</p>
             </div>
             <button
               id="btn-export-webm"
               type="button"
               class="rounded-[4px] border border-neutral-700 bg-neutral-950 text-canvas px-4 py-2.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
             >
-              Record 4s WebM
+              {e.webm.btn}
             </button>
           </div>
         </div>
@@ -52,14 +60,14 @@
         <!-- Shareable URL bar -->
         <div class="border-t border-neutral-800 pt-5">
           <label for="share-url-input" class="block text-[0.75rem] font-bold tracking-[0.08em] uppercase text-neutral-400 mb-2">
-            Shareable Configuration Link
+            {e.shareLabel}
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input
               id="share-url-input"
               type="text"
               readonly
-              aria-label="Shareable configuration URL"
+              aria-label={e.shareAria}
               class="flex-1 rounded-[4px] border border-neutral-700 bg-surface-dark px-3 py-2 font-mono text-xs text-canvas min-w-0"
             />
             <button
@@ -67,7 +75,7 @@
               type="button"
               class="led-accent-active rounded-[4px] px-4 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-opacity hover:opacity-90 cursor-pointer shrink-0"
             >
-              Copy Link
+              {e.copyBtn}
             </button>
           </div>
         </div>
@@ -76,8 +84,8 @@
       <!-- Local QR Code Card -->
       <div class="rounded-[4px] border border-neutral-800 bg-neutral-950 p-6 flex flex-col items-center justify-between text-center gap-4">
         <div>
-          <span class="font-mono text-xs text-neutral-400 uppercase">Instant Crowd Sync</span>
-          <h3 class="text-base font-bold mt-1 text-canvas">Scan to Load on Phone</h3>
+          <span class="font-mono text-xs text-neutral-400 uppercase">{e.qr.label}</span>
+          <h3 class="text-base font-bold mt-1 text-canvas">{e.qr.title}</h3>
         </div>
         <div class="p-1.5 bg-white rounded-[4px]">
           <canvas
@@ -89,7 +97,7 @@
           ></canvas>
         </div>
         <p class="text-xs text-neutral-400">
-          Generated locally in-browser. Friends can scan your screen to mirror this exact banner.
+          {e.qr.desc}
         </p>
       </div>
     </div>
@@ -100,12 +108,10 @@
 <section id="guide" class="bg-surface-dark text-canvas px-4 py-12 sm:px-6 md:px-12 border-t border-muted-ink/40">
   <div class="max-w-4xl mx-auto">
     <h2 class="text-[2rem] md:text-[2.5rem] font-bold leading-[1] tracking-[-0.025em] mb-5 text-canvas">
-      Keyboard Shortcuts &amp; Venue Tips
+      {e.guide.h2}
     </h2>
     <p class="text-base text-neutral-400 leading-[1.6] mb-6">
-      <strong class="text-canvas">ledbanner.com</strong> runs a fast dot-matrix display
-      entirely in your browser—no accounts, no watermarks, and full emoji color fidelity. Use the
-      shortcuts below when operating live on stage, at a DJ booth, or in a stadium.
+      {e.guide.intro}
     </p>
 
     <div class="rounded-[4px] border border-neutral-800 bg-neutral-950 p-5 font-mono text-sm leading-relaxed overflow-x-auto">
@@ -117,17 +123,14 @@
           <span class="w-2.5 h-2.5 rounded-[2px] bg-accent-amber inline-block"></span>
         </span>
       </div>
-      <pre class="m-0 text-neutral-200"><code>Space  →  Play / Pause scrolling loop
-F      →  Toggle Fullscreen + Screen Wake Lock
-M      →  Toggle Horizontal Mirror (Windshield Mode)
-B      →  Toggle Audio-Reactive Beat Sync (Microphone)</code></pre>
+      <pre class="m-0 text-neutral-200"><code>{e.guide.shortcuts}</code></pre>
     </div>
   </div>
 </section>
 
 <footer class="bg-surface-dark text-canvas px-4 py-10 sm:px-6 md:px-12 border-t border-muted-ink/40">
   <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-neutral-400">
-    <span>ledbanner.com — Programmable LED Matrix Generator</span>
-    <span>BUILT WITH ASTRO &amp; TAILWIND CSS V4</span>
+    <span>{e.footer.site}</span>
+    <span>{e.footer.built}</span>
   </div>
 </footer>

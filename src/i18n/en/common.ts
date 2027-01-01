@@ -1,0 +1,76 @@
+export const common = {
+  brand: 'ledbanner.com',
+  nav: {
+    ledMatrix: 'LED Matrix',
+    neon: 'Neon Sign',
+    graffiti: 'Graffiti',
+    lightstick: 'Lightstick',
+  },
+  fullscreen: {
+    label: 'Fullscreen',
+    exit: 'Exit Fullscreen (Esc)',
+    concert: 'Concert Fullscreen',
+  },
+  skip: {
+    presets: 'Skip to Presets',
+    studio: 'Skip to Studio',
+  },
+  rail: {
+    stage: 'Stage',
+    presets: 'Presets',
+    studio: 'Studio',
+    export: 'Export & QR',
+    shortcuts: 'Shortcuts',
+  },
+  pinned: {
+    back: '↑ Back',
+  },
+  btn: {
+    fullscreen: 'Fullscreen',
+    concertFullscreen: 'Concert Fullscreen',
+    copyLink: 'Copy Link',
+    copied: 'Copied!',
+    resetDefaults: 'Reset Defaults',
+    saveCurrent: 'Save Current',
+    play: 'Play',
+    pause: 'Pause',
+    beatSyncOff: 'Beat Sync: Off',
+    beatSyncOn: 'Beat Sync: On',
+    micSyncOff: 'Mic Sync: Off',
+    micSyncOn: 'Mic Sync: On',
+    powerOn: 'Light: On',
+    powerOff: 'Light: Off',
+    shufflePalette: 'Shuffle Palette',
+    dayNight: 'Night',
+  },
+  copy: {
+    play: 'Play',
+    pause: 'Pause',
+    beatSyncOn: 'Beat Sync: On',
+    beatSyncOff: 'Beat Sync: Off',
+    copied: 'Copied!',
+    copyLink: 'Copy Link',
+    recording: 'Recording (4s)…',
+    recordWebm: 'Record 4s WebM',
+    micPermission: 'Microphone permission is required for Audio-Reactive Beat Sync.',
+    webmUnsupported: 'WebM recording is not supported in this browser.',
+    savedUntitled: 'Untitled',
+    deleteTitle: 'Delete saved banner',
+  },
+  label: {
+    screenAwake: 'Screen Awake',
+    liveStage: 'Live Stage',
+    liveSign: 'Live Sign',
+    livePiece: 'Live Piece',
+  },
+  alert: {
+    micPermission: 'Microphone permission is required for Audio-Reactive Beat Sync.',
+    webmUnsupported: 'WebM recording is not supported in this browser.',
+  },
+  saved: {
+    untitled: 'Untitled',
+    delete: 'Delete',
+  },
+};
+
+export type CommonDict = typeof common;

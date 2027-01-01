@@ -1,59 +1,83 @@
 ---
----
+import { CommonDict } from '../i18n/en/common';
+import { HomeDict } from '../i18n/en/home';
+import { localizePath } from '../i18n/utils';
+import { defaultLang } from '../i18n/config';
 
+interface Props {
+  lang?: string;
+  dict: HomeDict;
+  common: CommonDict;
+}
+
+const { lang = defaultLang, dict, common } = Astro.props;
+const lx = common.nav;
+
+---
 <section id="stage" class="bg-surface-dark text-canvas flex flex-col justify-between px-4 py-4 sm:px-6 md:px-12 md:py-6">
   <a
     href="#presets"
     class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 rounded-[4px] bg-canvas text-ink px-3 py-2 text-xs font-bold uppercase tracking-[0.08em]"
   >
-    Skip to Presets
+    {dict.stage.skipPresets}
   </a>
   <!-- Top utility bar -->
   <header class="flex items-center justify-between gap-2 sm:gap-4">
     <div class="flex items-center gap-4 md:gap-6 min-w-0">
-      <a href="/" class="inline-flex items-center gap-2 text-canvas no-underline group shrink-0">
+      <a
+        href={localizePath('/', lang)}
+        class="inline-flex items-center gap-2 text-canvas no-underline group shrink-0"
+      >
         <span
           class="inline-block w-2.5 h-2.5 rounded-[2px] transition-colors"
           style="background-color: var(--led-accent, #CB009E);"
         ></span>
-        <span class="font-mono text-sm font-bold tracking-tight">ledbanner.com</span>
+        <span class="font-mono text-sm font-bold tracking-tight">
+          {common.brand}
+        </span>
       </a>
 
       <!-- Mode Switcher (LED Matrix vs Neon Sign vs Graffiti) -->
       <nav aria-label="Tool Switcher" class="hidden sm:flex items-center gap-1 rounded-[4px] border border-muted-ink p-0.5">
         <a
-          href="/"
+          href={localizePath('/', lang)}
           aria-current="page"
           class="rounded-[2px] bg-canvas text-ink px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase"
         >
-          LED Matrix
+          {lx.ledMatrix}
         </a>
         <a
-          href="/neon"
+          href={localizePath('/neon/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
-          Neon Sign
+          {lx.neon}
         </a>
         <a
-          href="/graffiti"
+          href={localizePath('/graffiti/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
-          Graffiti
+          {lx.graffiti}
         </a>
         <a
-          href="/lightstick"
+          href={localizePath('/lightstick/', lang)}
           class="rounded-[2px] text-border hover:text-canvas px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors"
         >
-          Lightstick
+          {lx.lightstick}
         </a>
       </nav>
     </div>
 
     <!-- Mobile nav links -->
     <nav aria-label="Primary" class="flex sm:hidden items-center gap-2.5 text-[0.7rem] font-bold tracking-[0.06em] uppercase text-border shrink-0">
-      <a href="/neon" class="text-canvas underline underline-offset-4">Neon</a>
-      <a href="/graffiti" class="text-canvas underline underline-offset-4">Graffiti</a>
-      <a href="/lightstick" class="text-canvas underline underline-offset-4">Stick</a>
+      <a href={localizePath('/neon/', lang)} class="text-canvas underline underline-offset-4">
+        {lx.neon}
+      </a>
+      <a href={localizePath('/graffiti/', lang)} class="text-canvas underline underline-offset-4">
+        {lx.graffiti}
+      </a>
+      <a href={localizePath('/lightstick/', lang)} class="text-canvas underline underline-offset-4">
+        {lx.lightstick}
+      </a>
     </nav>
 
     <button
@@ -61,7 +85,7 @@
       type="button"
       class="rounded-[4px] bg-canvas text-ink px-3 py-1.5 sm:px-4 sm:py-2 text-[0.7rem] sm:text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:bg-neutral-200 transition-colors cursor-pointer shrink-0"
     >
-      Fullscreen
+      {common.fullscreen.label}
     </button>
   </header>
 
@@ -71,31 +95,29 @@
     <aside class="hidden lg:flex flex-col gap-3.5 pt-1" aria-label="Section navigation">
       <a href="#stage" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-canvas">
         <span class="w-1.5 h-1.5 rounded-[1px]" style="background-color: var(--led-accent, #CB009E);"></span>
-        Stage
+        {common.rail.stage}
       </a>
       <a href="#presets" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
-        Presets
+        {common.rail.presets}
       </a>
       <a href="#studio" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
-        Studio
+        {common.rail.studio}
       </a>
       <a href="#export" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
-        Export &amp; QR
+        {common.rail.export}
       </a>
       <a href="#guide" class="flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-border hover:text-canvas transition-colors">
         <span class="w-1.5 h-1.5 rounded-[1px] bg-transparent"></span>
-        Shortcuts
+        {common.rail.shortcuts}
       </a>
     </aside>
 
     <!-- Main Stage Column -->
     <div class="max-w-5xl w-full min-w-0">
-      <h1 class="text-[1.85rem] sm:text-[2.6rem] md:text-[3.25rem] font-bold leading-[0.96] tracking-[-0.035em] text-canvas mb-4 max-w-3xl text-balance">
-        Turn text &amp; emojis into live LED banners.
-      </h1>
+      <h1 class="text-[1.85rem] sm:text-[2.6rem] md:text-[3.25rem] font-bold leading-[0.96] tracking-[-0.035em] text-canvas mb-4 max-w-3xl text-balance" set:html={dict.stage.h1} />
 
       <!-- Live LED Canvas Stage -->
       <div
@@ -107,7 +129,7 @@
           tabindex="0"
           role="button"
           class="block w-full h-[160px] sm:h-[215px] md:h-[250px] cursor-pointer"
-          aria-label="Live LED Banner Display — click or press Space to play or pause"
+          aria-label={dict.stage.ariaCanvas}
         ></canvas>
 
         <!-- Fullscreen HUD Overlay (hidden unless in fullscreen) -->
@@ -117,14 +139,14 @@
         >
           <div class="pointer-events-auto flex items-center gap-2 rounded-[4px] border border-muted-ink bg-surface-dark/90 px-3 py-2 backdrop-blur-xs">
             <span id="wakelock-badge" class="font-mono text-[0.7rem] text-border uppercase px-2">
-              Screen Awake
+              {common.label.screenAwake}
             </span>
             <button
               id="btn-exit-fullscreen"
               type="button"
               class="rounded-[4px] bg-canvas text-ink px-3 py-1.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase cursor-pointer hover:bg-neutral-200"
             >
-              Exit Fullscreen (Esc)
+              {common.fullscreen.exit}
             </button>
           </div>
         </div>
@@ -139,9 +161,9 @@
             name="quickBannerText"
             type="text"
             autocomplete="off"
-            value="LEDBANNER.COM ⚡ LIVE MATRIX DISPLAY ★ "
-            placeholder="Type your banner message or paste emojis…"
-            aria-label="Banner message text"
+            value={dict.stage.quickValue}
+            placeholder={dict.stage.quickPlaceholder}
+            aria-label={dict.stage.quickAria}
             class="w-full bg-transparent text-canvas font-mono text-sm focus:outline-none placeholder:text-border"
           />
         </div>
@@ -152,7 +174,7 @@
             type="button"
             class="rounded-[4px] border border-muted-ink bg-neutral-950 text-canvas px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
           >
-            Pause
+            {dict.stage.btnPause}
           </button>
           <button
             id="btn-beat-quick"
@@ -160,13 +182,13 @@
             aria-pressed="false"
             class="rounded-[4px] border border-muted-ink bg-neutral-950 text-canvas px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase hover:border-canvas transition-colors cursor-pointer"
           >
-            Beat Sync: Off
+            {dict.stage.btnBeatSyncOff}
           </button>
           <a
             href="#presets"
             class="led-accent-active rounded-[4px] px-3.5 py-2 text-[0.75rem] font-bold tracking-[0.08em] uppercase transition-colors no-underline text-center"
           >
-            Pick a Vibe
+            {dict.stage.pickVibe}
           </a>
         </div>
       </div>
@@ -175,8 +197,8 @@
 
   <!-- Stage bottom metadata -->
   <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-muted-ink/40 text-[0.7rem] font-mono text-neutral-400">
-    <span>PICK A VIBE · CUSTOMISE · SHARE</span>
-    <span>SCROLL FOR PRESETS &amp; STUDIO ↓</span>
+    <span>{dict.stage.metaLine}</span>
+    <span set:html={dict.stage.scrollHint} />
   </div>
 </section>
 
@@ -184,7 +206,7 @@
 <button
   id="pinned-stage-preview"
   type="button"
-  aria-label="Scroll back to main LED stage"
+  aria-label={dict.stage.pinnedAria}
   class="hidden fixed top-3 right-3 z-40 w-[144px] sm:w-[192px] rounded-[4px] border border-neutral-700 bg-surface-dark/95 p-1.5 shadow-lg backdrop-blur-xs cursor-pointer hover:border-canvas transition-colors text-left"
 >
   <canvas
@@ -195,7 +217,7 @@
     class="block w-full aspect-[3/1] rounded-[2px] bg-surface-dark"
   ></canvas>
   <span class="mt-1 flex items-center justify-between text-[0.65rem] font-mono uppercase tracking-[0.06em] text-neutral-300 px-0.5">
-    <span>Live Stage</span>
-    <span>↑ Back</span>
+    <span>{dict.stage.pinnedLive}</span>
+    <span>{dict.stage.pinnedBack}</span>
   </span>
 </button>

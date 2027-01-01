@@ -1,17 +1,30 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import NeonStage from '../components/NeonStage.astro';
-import NeonPresetsSection from '../components/NeonPresetsSection.astro';
-import NeonStudio from '../components/NeonStudio.astro';
-import NeonExportSection from '../components/NeonExportSection.astro';
+import Layout from '../../../layouts/Layout.astro';
+import NeonStage from '../../../components/NeonStage.astro';
+import NeonPresetsSection from '../../../components/NeonPresetsSection.astro';
+import NeonStudio from '../../../components/NeonStudio.astro';
+import NeonExportSection from '../../../components/NeonExportSection.astro';
+import { defaultLang } from '../../../i18n/config';
+import { getStaticPaths as buildPaths } from '../../../i18n/utils';
+
+export const getStaticPaths = () => buildPaths({ basePath: '/neon/' });
+
+interface Props {
+  lang: string;
+  path: string;
+}
+
+const { lang = defaultLang, path } = Astro.props;
 ---
 
 <Layout
+  path={path}
+  lang={lang}
   title="Neon Sign Maker | Custom Neon Sign Generator & DIY LED Neon Signs"
   description="Create custom neon signs online with the neon sign maker. Design DIY neon signs, LED neon sign layouts, and glowing custom neon sign displays. Real-time preview, multi-line text, glass and LED Neon Flex tubes, backing shapes, and PNG/WebM export."
 >
   <main>
-    <NeonStage />
+    <NeonStage lang={lang} />
     <NeonPresetsSection />
     <NeonStudio />
     <NeonExportSection />
@@ -34,8 +47,8 @@ import NeonExportSection from '../components/NeonExportSection.astro';
       type NeonConfig,
       type NeonJacket,
       type NeonSizeTier,
-    } from '../lib/neonConfig';
-    import { NeonSignEngine } from '../lib/neonRenderer';
+    } from '../../../lib/neonConfig';
+    import { NeonSignEngine } from '../../../lib/neonRenderer';
 
     const STORAGE_KEY = 'ledbanner_neon_saved_v1';
 
