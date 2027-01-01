@@ -9,10 +9,18 @@ import { lightstick as enLightstick } from '../../../i18n/en/lightstick';
 import { lightstick as esLightstick } from '../../../i18n/es/lightstick';
 import { lightstick as jaLightstick } from '../../../i18n/ja/lightstick';
 import { lightstick as deLightstick } from '../../../i18n/de/lightstick';
+import { lightstick as frLightstick } from '../../../i18n/fr/lightstick';
+import { lightstick as ptLightstick } from '../../../i18n/pt/lightstick';
+import { lightstick as koLightstick } from '../../../i18n/ko/lightstick';
+import { lightstick as itLightstick } from '../../../i18n/it/lightstick';
 import { common as enCommon } from '../../../i18n/en/common';
 import { common as esCommon } from '../../../i18n/es/common';
 import { common as jaCommon } from '../../../i18n/ja/common';
 import { common as deCommon } from '../../../i18n/de/common';
+import { common as frCommon } from '../../../i18n/fr/common';
+import { common as ptCommon } from '../../../i18n/pt/common';
+import { common as koCommon } from '../../../i18n/ko/common';
+import { common as itCommon } from '../../../i18n/it/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/lightstick/' });
 
@@ -22,8 +30,8 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const LIGHTSTICK_DICTS = { en: enLightstick, es: esLightstick, ja: jaLightstick, de: deLightstick } as Record<string, typeof enLightstick>;
-const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const LIGHTSTICK_DICTS = { en: enLightstick, es: esLightstick, ja: jaLightstick, de: deLightstick, fr: frLightstick, pt: ptLightstick, ko: koLightstick, it: itLightstick } as Record<string, typeof enLightstick>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon, fr: frCommon, pt: ptCommon, ko: koCommon, it: itCommon } as Record<string, typeof enCommon>;
 const dict = LIGHTSTICK_DICTS[lang] ?? enLightstick;
 const common = COMMON_DICTS[lang] ?? enCommon;
 ---

@@ -20,7 +20,7 @@ export const defaultLang = 'en';
 // Only languages whose dictionary files are complete live in localeList.
 // Add a language here (and in astro.config.mjs locales) when its 5 dictionary
 // files are finished and reviewed.
-export const localeList: string[] = ['en', 'es', 'ja', 'de'];
+export const localeList: string[] = ['en', 'es', 'ja', 'de', 'fr', 'pt', 'ko', 'it'];
 
 export function langInfo(code: string): Lang | undefined {
   return LANGS.find((l) => l.code === code);

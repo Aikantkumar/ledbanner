@@ -9,7 +9,7 @@ export default defineConfig({
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'es', 'ja', 'de'],
+    locales: ['en', 'es', 'ja', 'de', 'fr', 'pt', 'ko', 'it'],
     routing: {
       prefixDefaultLocale: false,
     },

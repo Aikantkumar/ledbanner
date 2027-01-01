@@ -10,10 +10,18 @@ import { home as enHome } from '../../i18n/en/home';
 import { home as esHome } from '../../i18n/es/home';
 import { home as jaHome } from '../../i18n/ja/home';
 import { home as deHome } from '../../i18n/de/home';
+import { home as frHome } from '../../i18n/fr/home';
+import { home as ptHome } from '../../i18n/pt/home';
+import { home as koHome } from '../../i18n/ko/home';
+import { home as itHome } from '../../i18n/it/home';
 import { common as enCommon } from '../../i18n/en/common';
 import { common as esCommon } from '../../i18n/es/common';
 import { common as jaCommon } from '../../i18n/ja/common';
 import { common as deCommon } from '../../i18n/de/common';
+import { common as frCommon } from '../../i18n/fr/common';
+import { common as ptCommon } from '../../i18n/pt/common';
+import { common as koCommon } from '../../i18n/ko/common';
+import { common as itCommon } from '../../i18n/it/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/' });
 
@@ -23,8 +31,8 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const HOME_DICTS = { en: enHome, es: esHome, ja: jaHome, de: deHome } as Record<string, typeof enHome>;
-const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const HOME_DICTS = { en: enHome, es: esHome, ja: jaHome, de: deHome, fr: frHome, pt: ptHome, ko: koHome, it: itHome } as Record<string, typeof enHome>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon, fr: frCommon, pt: ptCommon, ko: koCommon, it: itCommon } as Record<string, typeof enCommon>;
 const dict = HOME_DICTS[lang] ?? enHome;
 const common = COMMON_DICTS[lang] ?? enCommon;
 

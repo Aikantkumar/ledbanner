@@ -10,10 +10,18 @@ import { neon as enNeon } from '../../../i18n/en/neon';
 import { neon as esNeon } from '../../../i18n/es/neon';
 import { neon as jaNeon } from '../../../i18n/ja/neon';
 import { neon as deNeon } from '../../../i18n/de/neon';
+import { neon as frNeon } from '../../../i18n/fr/neon';
+import { neon as ptNeon } from '../../../i18n/pt/neon';
+import { neon as koNeon } from '../../../i18n/ko/neon';
+import { neon as itNeon } from '../../../i18n/it/neon';
 import { common as enCommon } from '../../../i18n/en/common';
 import { common as esCommon } from '../../../i18n/es/common';
 import { common as jaCommon } from '../../../i18n/ja/common';
 import { common as deCommon } from '../../../i18n/de/common';
+import { common as frCommon } from '../../../i18n/fr/common';
+import { common as ptCommon } from '../../../i18n/pt/common';
+import { common as koCommon } from '../../../i18n/ko/common';
+import { common as itCommon } from '../../../i18n/it/common';
 
 export const getStaticPaths = () => buildPaths({ basePath: '/neon/' });
 
@@ -23,8 +31,8 @@ interface Props {
 }
 
 const { lang = defaultLang, path } = Astro.props;
-const NEON_DICTS = { en: enNeon, es: esNeon, ja: jaNeon, de: deNeon } as Record<string, typeof enNeon>;
-const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon } as Record<string, typeof enCommon>;
+const NEON_DICTS = { en: enNeon, es: esNeon, ja: jaNeon, de: deNeon, fr: frNeon, pt: ptNeon, ko: koNeon, it: itNeon } as Record<string, typeof enNeon>;
+const COMMON_DICTS = { en: enCommon, es: esCommon, ja: jaCommon, de: deCommon, fr: frCommon, pt: ptCommon, ko: koCommon, it: itCommon } as Record<string, typeof enCommon>;
 const dict = NEON_DICTS[lang] ?? enNeon;
 const common = COMMON_DICTS[lang] ?? enCommon;
 ---
